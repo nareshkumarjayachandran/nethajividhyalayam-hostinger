@@ -1,3 +1,8 @@
+# AI Cinematic Video Director
+- [x] Add an isolated staff-only Studio tab with private local media intake, honest AI analysis, editable storyboard, prompts, exports and branded end-card tools.
+- [x] Pass 78 Director/artwork/reel tests, both protected-function type checks, compilation and signed-in 1280/705/390 browser checks with controlled AI responses; verify real local media, cancellation, retry, reorder/remove, JSON/text and transparent branding exports without deploying or publishing.
+- [ ] Real provider analysis requires the new server function to be deployed later with owner approval; local and controlled-response behaviour is verified, but no live provider call has been made.
+
 # Studio Tamil Panchangam festivals
 - [x] Reuse the calendar's complete dated Tamil list under Lunar & Tamil Festivals, with references, verification labels and graphic banner selection.
 - [x] All 61 release tests pass; signed-in desktop/phone checks confirm exact banner dates, references, two 2028 occurrences and no stale 2027 date. Deploy assistant guidance and save automatic release.

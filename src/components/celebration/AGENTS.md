@@ -9,3 +9,5 @@
 - Gate the whole Studio (tabs included) with `StudioStaffGate`; visitors see only the page header and sign-in.
 
 - Do not add stock-photo library panels or automatic occasion photo selectors; preserve explicit campus uploads and AI artwork controls so background selection stays with staff.
+
+- Keep AI Cinematic Video Director isolated in its Studio tab and `cinematic*` modules; local media stays private, explicit consent gates reduced AI samples, and measured/estimated/unavailable results remain distinct without automatic publishing.

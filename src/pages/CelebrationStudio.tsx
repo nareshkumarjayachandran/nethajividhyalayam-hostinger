@@ -4,7 +4,7 @@ import { EDITORIAL_STYLES, resolveEditorialStyle, editorialPhotoPrompt } from "@
 import { parseBadgeDate, DATE_BADGE_COLORS } from "../../supabase/functions/_shared/dateBadge";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Check, ChevronDown, Clapperboard, Image as ImageIcon, ChevronUp, Copy, Download, MessageCircle, Redo2, RefreshCw, RotateCcw, Sparkles, Undo2 } from "lucide-react";
+import { Check, ChevronDown, Clapperboard, Film, Image as ImageIcon, ChevronUp, Copy, Download, MessageCircle, Redo2, RefreshCw, RotateCcw, Sparkles, Undo2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import EventVideoPanel from "@/components/celebration/EventVideoPanel";
+import CinematicDirector from "@/components/celebration/cinematic/CinematicDirector";
 import StudioSection from "@/components/celebration/StudioSection";
 import { CalendarDays, Type, Palette, SlidersHorizontal, Send } from "lucide-react";
 import EventsDisplaySelect from "@/components/celebration/EventsDisplaySelect";
@@ -497,9 +498,19 @@ const CelebrationStudio = () => {
                 <Clapperboard className="h-4 w-4" />
                 Event Video Reel
               </TabsTrigger>
+              <TabsTrigger
+                value="director"
+                className="studio-tab studio-tone-publish text-sm font-semibold"
+              >
+                <Film className="h-4 w-4" />
+                AI Cinematic Director
+              </TabsTrigger>
             </TabsList>
             <EventsDisplaySelect />
             </div>
+            <TabsContent value="director" forceMount className="data-[state=inactive]:hidden">
+              <CinematicDirector active={mediaTab === 'director'} />
+            </TabsContent>
             <TabsContent value="video" forceMount className="data-[state=inactive]:hidden">
               <EventVideoPanel active={mediaTab === 'video'} studioPhoto={draft.backgroundImageUrl} />
             </TabsContent>

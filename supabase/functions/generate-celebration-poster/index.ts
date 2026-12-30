@@ -6,7 +6,7 @@ import {
   RateLimitError,
   RequestRejectedError,
   generateImage,
-} from "npm:@lovable.dev/ai-gateway@0.1.21";
+} from "npm:@lovable.dev/ai-gateway@0.4.1";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3.25.76";
