@@ -1,7 +1,7 @@
 import { GuidanceButton } from "@/components/ui/guidance-button";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { FunctionsHttpError } from "@supabase/supabase-js";
-import { Bot, ChevronDown, ChevronLeft, ChevronRight, Copy, FolderOpen, ImagePlus, Loader2, Paintbrush, Palette, Search, Shapes, Sparkles, Star, Trash2, Type, X } from "lucide-react";
+import { Bot, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, FolderOpen, ImagePlus, Loader2, Paintbrush, Palette, Search, Shapes, Sparkles, Star, Trash2, Type, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -53,6 +53,8 @@ const EXTERNAL_ARTWORK_TOOLS = [
   { id: "canva", name: "Canva", url: "https://www.canva.com/", Icon: Palette, tone: "video" },
 ] as const;
 
+const DEFAULT_EXTERNAL_TOOL_ID = "bing";
+
 const PosterArtworkPanel = ({
   title,
   artworkMode,
@@ -86,8 +88,12 @@ const PosterArtworkPanel = ({
   const generatingRef = useRef(false);
   const [toolMenuOpen, setToolMenuOpen] = useState(false);
   const [promptGuidance, setPromptGuidance] = useState("");
+  const [externalToolId, setExternalToolId] = useState<string>(DEFAULT_EXTERNAL_TOOL_ID);
+  const selectedTool = EXTERNAL_ARTWORK_TOOLS.find((tool) => tool.id === externalToolId) ?? EXTERNAL_ARTWORK_TOOLS[0];
 
-  const handleOpenExternalTool = async (name: string) => {
+  const handleOpenExternalTool = async (tool: { id: string; name: string }) => {
+    setExternalToolId(tool.id);
+    const name = tool.name;
     if (generating) return;
     const prompt = aiPrompt.trim();
     if (!prompt) return;
@@ -373,18 +379,19 @@ const PosterArtworkPanel = ({
         </Button>}
         {artworkMode === "ai" && <DropdownMenu open={toolMenuOpen} onOpenChange={handleToolMenuChange}>
           <DropdownMenuTrigger asChild>
-            <Button type="button" size="sm" variant="secondary" className="h-8 gap-1.5 px-2.5 text-xs shadow-sm" disabled={generating} title="Copies your prompt and opens the image tool you choose in a new tab. No automatic generation or image import.">
+            <Button type="button" size="sm" variant="secondary" className="h-8 gap-1.5 px-2.5 text-xs shadow-sm" disabled={generating} title={`Copies your prompt and opens ${selectedTool.name} in a new tab. Use the arrow to switch image tool. No automatic generation or image import.`}>
               <Copy className="h-3.5 w-3.5" />
-              Copy Prompt &amp; Open
+              Copy Prompt &amp; Open {selectedTool.name}
               <ChevronDown className="h-3 w-3 opacity-70" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="celebration-workspace min-w-[230px]">
             <DropdownMenuLabel className="px-2 py-1 text-[11px] font-semibold text-muted-foreground">Copy your prompt and open a free image tool</DropdownMenuLabel>
-            {EXTERNAL_ARTWORK_TOOLS.map(({ id, name, url, Icon, tone }) => <DropdownMenuItem key={id} asChild onSelect={() => void handleOpenExternalTool(name)}>
+            {EXTERNAL_ARTWORK_TOOLS.map(({ id, name, url, Icon, tone }) => <DropdownMenuItem key={id} asChild onSelect={() => void handleOpenExternalTool({ id, name })}>
               <a href={url} aria-label={`Copy Prompt & Open ${name}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-xs">
                 <Icon aria-hidden="true" className="h-4 w-4 shrink-0 drop-shadow-sm" style={{ color: `hsl(var(--studio-${tone}))` }} />
-                {name}
+                <span className="flex-1">{name}</span>
+                {id === selectedTool.id && <Check aria-hidden="true" className="h-3.5 w-3.5 shrink-0" style={{ color: `hsl(var(--studio-${tone}))` }} />}
               </a>
             </DropdownMenuItem>)}
           </DropdownMenuContent>

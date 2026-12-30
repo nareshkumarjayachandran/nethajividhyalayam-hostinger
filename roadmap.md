@@ -626,3 +626,7 @@
 # Single image tool button
 - [x] Merge the external image tool dropdown and the copy-and-open action into one "Copy Prompt & Open" button that opens the compact icon list.
 - [x] 18 artwork tests pass; signed-in desktop/tablet/phone checks confirm one button, seven tools in order, real new-tab opening for all seven, prompt copying and empty-prompt guidance.
+
+# Selected image tool on the Studio button
+- [x] Default the single Copy Prompt & Open button to Bing and show the chosen tool's name on it, with the mark following the selection.
+- [x] 20 artwork tests pass; signed-in desktop/tablet/phone checks confirm the default label, all seven tools, the selection mark, and a real new-tab Bing opening with the prompt copied.

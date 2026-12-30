@@ -39,6 +39,22 @@ describe('Artwork mode choices', () => {
     expect(invoke).not.toHaveBeenCalled();
   });
 
+  it('selects Bing by default and shows its name on the button', () => {
+    render(<PosterArtworkPanel title="Republic Day" aiPrompt="Indian children celebrating Republic Day" formatId="square" artworkMode="ai" onArtworkModeChange={vi.fn()} onPromptChange={vi.fn()} onImageChange={vi.fn()} />);
+    expect(screen.getByRole('button', { name: 'Copy Prompt & Open Bing' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Copy Prompt & Open Gemini' })).not.toBeInTheDocument();
+  });
+
+  it('keeps the tool chosen from the list as the button selection', async () => {
+    Object.defineProperty(navigator, 'clipboard', {configurable:true,value:{writeText:vi.fn().mockResolvedValue(undefined)}});
+    render(<PosterArtworkPanel title="Republic Day" aiPrompt="Indian children celebrating Republic Day" formatId="square" artworkMode="ai" onArtworkModeChange={vi.fn()} onPromptChange={vi.fn()} onImageChange={vi.fn()} />);
+    fireEvent(screen.getByRole('button', { name: 'Copy Prompt & Open Bing' }), new MouseEvent('pointerdown', { button: 0, bubbles: true, cancelable: true }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Copy Prompt & Open Gemini' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Copy Prompt & Open Gemini' })).toBeInTheDocument());
+    expect(screen.queryByRole('button', { name: 'Copy Prompt & Open Bing' })).not.toBeInTheDocument();
+    expect(invoke).not.toHaveBeenCalled();
+  });
+
   it('allows direct tool navigation when copying fails and explains manual copying', async () => {
     Object.defineProperty(navigator, 'clipboard', {configurable:true,value:{writeText:vi.fn().mockRejectedValue(new Error('denied'))}});
     render(<PosterArtworkPanel title="Republic Day" aiPrompt="Indian children celebrating" formatId="square" artworkMode="ai" onArtworkModeChange={vi.fn()} onPromptChange={vi.fn()} onImageChange={vi.fn()} />);
