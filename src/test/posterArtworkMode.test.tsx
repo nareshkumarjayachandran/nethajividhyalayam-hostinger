@@ -15,6 +15,26 @@ describe('Artwork mode choices', () => {
   ];
   const trigger = () => screen.getByRole('button', { name: /Copy Prompt & Open/ });
 
+  it.each([[true, false], [false, true], [true, true]])('copies hidden branding independently (uniform %s, footer %s)', async (uniform, footer) => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    Element.prototype.scrollIntoView = vi.fn();
+    const onPrompt = vi.fn();
+    render(<PosterArtworkPanel title="School Day" aiPrompt="Children learning" formatId="square" artworkMode="ai" onArtworkModeChange={vi.fn()} onPromptChange={onPrompt} onImageChange={vi.fn()} />);
+    fireEvent(trigger(), new MouseEvent('pointerdown', { button: 0, bubbles: true, cancelable: true }));
+    if (uniform) fireEvent.click(await screen.findByRole('menuitemcheckbox', { name: 'Uniform code' }));
+    if (footer) fireEvent.click(await screen.findByRole('menuitemcheckbox', { name: 'Footer contact' }));
+    expect(writeText).not.toHaveBeenCalled();
+    expect(document.getElementById('cel-ai-prompt')).toHaveValue('Children learning');
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Copy Prompt & Open Bing' }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledOnce());
+    const copied = writeText.mock.calls[0][0];
+    expect(copied.includes('SCHOOL UNIFORM CODE')).toBe(uniform);
+    expect(copied.includes('MANDATORY SCHOOL FOOTER')).toBe(footer);
+    expect(onPrompt).not.toHaveBeenCalled();
+    expect(invoke).not.toHaveBeenCalled();
+  });
+
   it.each(TOOLS)('copies the unchanged prompt and opens %s in a new tab on explicit choice', async (name, url) => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', {configurable:true,value:{writeText}});

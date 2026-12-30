@@ -1,13 +1,14 @@
 import { GuidanceButton } from "@/components/ui/guidance-button";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { FunctionsHttpError } from "@supabase/supabase-js";
-import { Bot, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, FolderOpen, ImagePlus, Loader2, Paintbrush, Palette, Search, Shapes, Sparkles, Star, Trash2, Type, X } from "lucide-react";
+import { Bot, Check, ChevronDown, ChevronLeft, ChevronRight, Contact, Copy, FolderOpen, ImagePlus, Loader2, Paintbrush, Palette, Search, Shapes, Shirt, Sparkles, Star, Trash2, Type, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { buildExternalArtworkPrompt } from "@/lib/externalArtworkPrompt";
 import { focusGuidanceField } from "@/lib/actionGuidance";
 import { toast } from "@/hooks/use-toast";
 import CampusPhotoQueue from "./CampusPhotoQueue";
@@ -89,19 +90,24 @@ const PosterArtworkPanel = ({
   const [toolMenuOpen, setToolMenuOpen] = useState(false);
   const [promptGuidance, setPromptGuidance] = useState("");
   const [externalToolId, setExternalToolId] = useState<string>(DEFAULT_EXTERNAL_TOOL_ID);
+  const [includeUniform, setIncludeUniform] = useState(false);
+  const [includeFooter, setIncludeFooter] = useState(false);
+  const [manualCopyPrompt, setManualCopyPrompt] = useState("");
   const selectedTool = EXTERNAL_ARTWORK_TOOLS.find((tool) => tool.id === externalToolId) ?? EXTERNAL_ARTWORK_TOOLS[0];
 
   const handleOpenExternalTool = async (tool: { id: string; name: string }) => {
     setExternalToolId(tool.id);
     const name = tool.name;
     if (generating) return;
-    const prompt = aiPrompt.trim();
-    if (!prompt) return;
+    if (!aiPrompt.trim()) return;
+    const prompt = buildExternalArtworkPrompt(aiPrompt, { uniform: includeUniform, footer: includeFooter });
+    setManualCopyPrompt("");
     // The link opens directly; clipboard success must never gate navigation.
     try {
       await navigator.clipboard.writeText(prompt);
       setStatusMessage(`Prompt copied. Paste it in ${name}, generate and download your image, then use Upload Campus Photo here. This button uses 0 Lovable AI credits; ${name} may have its own limits or charges.`);
     } catch {
+      setManualCopyPrompt(prompt);
       setStatusMessage(`${name} opens separately. Automatic copying was blocked: select and copy the prompt here, then paste it in ${name}. If no tab appeared, allow new tabs or pop-ups for this site and try again.`);
     }
   };
@@ -386,6 +392,14 @@ const PosterArtworkPanel = ({
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="celebration-workspace min-w-[230px]">
+            <DropdownMenuLabel className="px-2 py-1 text-[11px] font-semibold text-muted-foreground">Include in copied prompt</DropdownMenuLabel>
+            <DropdownMenuCheckboxItem checked={includeUniform} onCheckedChange={setIncludeUniform} onSelect={(event) => event.preventDefault()} className="gap-2 text-xs [&>span]:rounded-sm [&>span]:border [&>span]:border-[hsl(var(--studio-check))] [&>span]:shadow-sm data-[state=checked]:[&>span]:bg-[hsl(var(--studio-check))] data-[state=checked]:[&>span]:text-[hsl(var(--studio-check-gold))]">
+              <Shirt aria-hidden="true" className="h-4 w-4" style={{ color: "hsl(var(--studio-photo))" }} />Uniform code
+            </DropdownMenuCheckboxItem>
+            <DropdownMenuCheckboxItem checked={includeFooter} onCheckedChange={setIncludeFooter} onSelect={(event) => event.preventDefault()} className="gap-2 text-xs [&>span]:rounded-sm [&>span]:border [&>span]:border-[hsl(var(--studio-check))] [&>span]:shadow-sm data-[state=checked]:[&>span]:bg-[hsl(var(--studio-check))] data-[state=checked]:[&>span]:text-[hsl(var(--studio-check-gold))]">
+              <Contact aria-hidden="true" className="h-4 w-4" style={{ color: "hsl(var(--studio-video))" }} />Footer contact
+            </DropdownMenuCheckboxItem>
+            <DropdownMenuSeparator />
             <DropdownMenuLabel className="px-2 py-1 text-[11px] font-semibold text-muted-foreground">Copy your prompt and open a free image tool</DropdownMenuLabel>
             {EXTERNAL_ARTWORK_TOOLS.map(({ id, name, url, Icon, tone }) => <DropdownMenuItem key={id} asChild onSelect={() => void handleOpenExternalTool({ id, name })}>
               <a href={url} aria-label={`Copy Prompt & Open ${name}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-xs">
@@ -397,6 +411,10 @@ const PosterArtworkPanel = ({
           </DropdownMenuContent>
         </DropdownMenu>}
         {artworkMode === "ai" && promptGuidance && <p role="alert" className="basis-full text-xs font-medium text-destructive">{promptGuidance}</p>}
+        {artworkMode === "ai" && manualCopyPrompt && <details className="basis-full text-xs">
+          <summary className="cursor-pointer">Copy full prompt manually</summary>
+          <Textarea aria-label="Full prompt for manual copying" readOnly value={manualCopyPrompt} rows={3} onFocus={(event) => event.currentTarget.select()} className="mt-1 text-xs" />
+        </details>}
 
         {artworkMode === "upload" && <Button
           type="button"

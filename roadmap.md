@@ -630,3 +630,7 @@
 # Selected image tool on the Studio button
 - [x] Default the single Copy Prompt & Open button to Bing and show the chosen tool's name on it, with the mark following the selection.
 - [x] 20 artwork tests pass; signed-in desktop/tablet/phone checks confirm the default label, all seven tools, the selection mark, and a real new-tab Bing opening with the prompt copied.
+
+# Hidden external prompt branding
+- [x] Add compact Uniform code and Footer contact dropdown checkboxes; copy checked rules without expanding the scene prompt.
+- [x] All 29 focused tests and signed-in desktop/tablet/phone dropdown checks pass; actual Bing page opens securely, checked instructions copy and unchecked sections are excluded. Compilation clean. No generation or publication sent; existing YouTube status 502 and Bing page script errors remain outside this change. Live release unverified.
