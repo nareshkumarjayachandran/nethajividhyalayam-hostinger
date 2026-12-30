@@ -4,7 +4,7 @@ import PosterArtworkPanel from '@/components/celebration/PosterArtworkPanel';
 const invoke = vi.hoisted(() => vi.fn());
 vi.mock('@/integrations/supabase/client', () => ({supabase: {functions: {invoke}}}));
 describe('Artwork mode choices', () => {
-  it.each([
+  const TOOLS = [
     ['Gemini', 'https://gemini.google.com/'],
     ['Bing', 'https://www.bing.com/images/create/ai-image-generator?FORM=IRPGEN'],
     ['ChatGPT', 'https://chatgpt.com/'],
@@ -12,67 +12,61 @@ describe('Artwork mode choices', () => {
     ['Ideogram', 'https://ideogram.ai/'],
     ['Microsoft Designer', 'https://designer.microsoft.com/'],
     ['Canva', 'https://www.canva.com/'],
-  ])('selects %s without generating and copies the unchanged prompt on explicit opening', async (name, url) => {
+  ];
+  const trigger = () => screen.getByRole('button', { name: /Copy Prompt & Open/ });
+
+  it.each(TOOLS)('copies the unchanged prompt and opens %s in a new tab on explicit choice', async (name, url) => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', {configurable:true,value:{writeText}});
     Element.prototype.scrollIntoView = vi.fn();
     const onImage = vi.fn();
     const onPrompt = vi.fn();
     render(<PosterArtworkPanel title="Republic Day" aiPrompt="Indian children celebrating Republic Day" formatId="square" artworkMode="ai" onArtworkModeChange={vi.fn()} onPromptChange={onPrompt} onImageChange={onImage} />);
-    fireEvent.keyDown(screen.getByRole('combobox', {name:'External image tool'}), {key:'ArrowDown'});
-    const options = await screen.findAllByRole('option');
-    expect(options.map(option => option.textContent)).toEqual(['Gemini','Bing','ChatGPT','Leonardo AI','Ideogram','Microsoft Designer','Canva']);
-    fireEvent.click(screen.getByRole('option', {name}));
+    fireEvent(trigger(), new MouseEvent('pointerdown', { button: 0, bubbles: true, cancelable: true }));
+    const items = await screen.findAllByRole('menuitem');
+    expect(items.map(item => item.getAttribute('aria-label'))).toEqual(TOOLS.map(([tool]) => `Copy Prompt & Open ${tool}`));
+    const item = screen.getByRole('menuitem', { name: `Copy Prompt & Open ${name}` });
+    expect(item).toHaveAttribute('href', url);
+    expect(item).toHaveAttribute('target', '_blank');
+    expect(item).toHaveAttribute('rel', 'noopener noreferrer');
     expect(writeText).not.toHaveBeenCalled();
     expect(invoke).not.toHaveBeenCalled();
-    const link = screen.getByRole('link', {name:`Copy Prompt & Open ${name}`});
-    expect(link).toHaveAttribute('href', url);
-    expect(link).toHaveAttribute('target', '_blank');
-    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-    expect(fireEvent.click(link)).toBe(true);
+    expect(fireEvent.click(item)).toBe(true);
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(`Paste it in ${name}`));
     expect(writeText).toHaveBeenCalledWith('Indian children celebrating Republic Day');
     expect(onImage).not.toHaveBeenCalled();
     expect(onPrompt).not.toHaveBeenCalled();
     expect(invoke).not.toHaveBeenCalled();
   });
-  it('copies the prompt and opens Bing without AI generation or changing artwork', async () => {
-    const writeText = vi.fn().mockResolvedValue(undefined);
-    Object.defineProperty(navigator, 'clipboard', {configurable:true,value:{writeText}});
-    const onImage = vi.fn();
-    render(<PosterArtworkPanel title="Republic Day" aiPrompt="Indian children celebrating Republic Day" formatId="square" artworkMode="ai" onArtworkModeChange={vi.fn()} onPromptChange={vi.fn()} onImageChange={onImage} />);
-    const link = screen.getByRole('link', {name:'Copy Prompt & Open Bing'});
-    expect(link).toHaveAttribute('href', 'https://www.bing.com/images/create/ai-image-generator?FORM=IRPGEN');
-    expect(link).toHaveAttribute('target', '_blank');
-    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-    expect(fireEvent.click(link)).toBe(true);
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Prompt copied'));
-    expect(writeText).toHaveBeenCalledWith('Indian children celebrating Republic Day');
-    expect(invoke).not.toHaveBeenCalled();
-    expect(onImage).not.toHaveBeenCalled();
-  });
-  it('allows direct Bing navigation when copying fails and explains manual copying', async () => {
+
+  it('allows direct tool navigation when copying fails and explains manual copying', async () => {
     Object.defineProperty(navigator, 'clipboard', {configurable:true,value:{writeText:vi.fn().mockRejectedValue(new Error('denied'))}});
     render(<PosterArtworkPanel title="Republic Day" aiPrompt="Indian children celebrating" formatId="square" artworkMode="ai" onArtworkModeChange={vi.fn()} onPromptChange={vi.fn()} onImageChange={vi.fn()} />);
-    expect(fireEvent.click(screen.getByRole('link', {name:'Copy Prompt & Open Bing'}))).toBe(true);
+    fireEvent(trigger(), new MouseEvent('pointerdown', { button: 0, bubbles: true, cancelable: true }));
+    const item = await screen.findByRole('menuitem', { name: 'Copy Prompt & Open Bing' });
+    expect(fireEvent.click(item)).toBe(true);
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Automatic copying was blocked'));
     expect(invoke).not.toHaveBeenCalled();
   });
-  it('blocks navigation for an empty prompt and focuses the prompt field', () => {
-    const props = {title:'Republic Day',aiPrompt:'',formatId:'square' as const,artworkMode:'ai' as const,onArtworkModeChange:vi.fn(),onPromptChange:vi.fn(),onImageChange:vi.fn()};
-    render(<PosterArtworkPanel {...props} />);
-    expect(fireEvent.click(screen.getByRole('link', {name:'Copy Prompt & Open Bing'}))).toBe(false);
+
+  it('blocks the tool menu for an empty prompt and focuses the prompt field', () => {
+    render(<PosterArtworkPanel title="Republic Day" aiPrompt="" formatId="square" artworkMode="ai" onArtworkModeChange={vi.fn()} onPromptChange={vi.fn()} onImageChange={vi.fn()} />);
+    fireEvent(trigger(), new MouseEvent('pointerdown', { button: 0, bubbles: true, cancelable: true }));
     expect(screen.getByRole('alert')).toHaveTextContent('Enter a poster prompt');
     expect(document.getElementById('cel-ai-prompt')).toHaveFocus();
+    expect(screen.queryByRole('menuitem')).not.toBeInTheDocument();
     expect(invoke).not.toHaveBeenCalled();
   });
-  it('does not wait for clipboard completion before allowing Bing navigation', async () => {
+
+  it('does not wait for clipboard completion before allowing tool navigation', async () => {
     let finishCopy!: () => void;
     const writeText = vi.fn(() => new Promise<void>(resolve => { finishCopy = resolve; }));
     Object.defineProperty(navigator, 'clipboard', {configurable:true,value:{writeText}});
     render(<PosterArtworkPanel title="Republic Day" aiPrompt="Indian children celebrating" formatId="square" artworkMode="ai" onArtworkModeChange={vi.fn()} onPromptChange={vi.fn()} onImageChange={vi.fn()} />);
-    expect(fireEvent.click(screen.getByRole('link', {name:'Copy Prompt & Open Bing'}))).toBe(true);
-    expect(screen.getByRole('button', {name:'Copying Prompt...'})).toBeDisabled();
+    fireEvent(trigger(), new MouseEvent('pointerdown', { button: 0, bubbles: true, cancelable: true }));
+    const item = await screen.findByRole('menuitem', { name: 'Copy Prompt & Open Bing' });
+    expect(fireEvent.click(item)).toBe(true);
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
     finishCopy();
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Prompt copied'));
   });

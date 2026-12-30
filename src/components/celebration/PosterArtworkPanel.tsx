@@ -1,13 +1,14 @@
 import { GuidanceButton } from "@/components/ui/guidance-button";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { FunctionsHttpError } from "@supabase/supabase-js";
-import { Bot, ChevronLeft, ChevronRight, Copy, FolderOpen, ImagePlus, Loader2, Paintbrush, Palette, Search, Shapes, Sparkles, Star, Trash2, Type, X } from "lucide-react";
+import { Bot, ChevronDown, ChevronLeft, ChevronRight, Copy, FolderOpen, ImagePlus, Loader2, Paintbrush, Palette, Search, Shapes, Sparkles, Star, Trash2, Type, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { focusGuidanceField } from "@/lib/actionGuidance";
 import { toast } from "@/hooks/use-toast";
 import CampusPhotoQueue from "./CampusPhotoQueue";
 import type { BannerFormatId, PosterLayoutId } from "@/lib/celebrationPresets";
@@ -83,24 +84,31 @@ const PosterArtworkPanel = ({
   const pcPhotosRef = useRef<LocalCampusPhoto[]>([]);
   const aiEntryStartedRef = useRef(false);
   const generatingRef = useRef(false);
-  const [copyingPrompt, setCopyingPrompt] = useState(false);
-  const [externalToolId, setExternalToolId] = useState<string>("bing");
-  const externalTool = EXTERNAL_ARTWORK_TOOLS.find((tool) => tool.id === externalToolId) ?? EXTERNAL_ARTWORK_TOOLS[1];
+  const [toolMenuOpen, setToolMenuOpen] = useState(false);
+  const [promptGuidance, setPromptGuidance] = useState("");
 
-  const handleOpenExternalTool = async () => {
-    if (copyingPrompt || generating) return;
+  const handleOpenExternalTool = async (name: string) => {
+    if (generating) return;
     const prompt = aiPrompt.trim();
     if (!prompt) return;
     // The link opens directly; clipboard success must never gate navigation.
-    setCopyingPrompt(true);
     try {
       await navigator.clipboard.writeText(prompt);
-      setStatusMessage(`Prompt copied. Paste it in ${externalTool.name}, generate and download your image, then use Upload Campus Photo here. This button uses 0 Lovable AI credits; ${externalTool.name} may have its own limits or charges.`);
+      setStatusMessage(`Prompt copied. Paste it in ${name}, generate and download your image, then use Upload Campus Photo here. This button uses 0 Lovable AI credits; ${name} may have its own limits or charges.`);
     } catch {
-      setStatusMessage(`${externalTool.name} opens separately. Automatic copying was blocked: select and copy the prompt here, then paste it in ${externalTool.name}. If no tab appeared, allow new tabs or pop-ups for this site and try again.`);
-    } finally {
-      setCopyingPrompt(false);
+      setStatusMessage(`${name} opens separately. Automatic copying was blocked: select and copy the prompt here, then paste it in ${name}. If no tab appeared, allow new tabs or pop-ups for this site and try again.`);
     }
+  };
+
+  const handleToolMenuChange = (next: boolean) => {
+    if (next && !aiPrompt.trim()) {
+      setToolMenuOpen(false);
+      setPromptGuidance("Enter a poster prompt before opening an image tool.");
+      focusGuidanceField(document.getElementById("cel-ai-prompt"));
+      return;
+    }
+    setPromptGuidance("");
+    setToolMenuOpen(next);
   };
 
   useEffect(() => {
@@ -363,30 +371,25 @@ const PosterArtworkPanel = ({
           {generating ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : <Sparkles className="w-4 h-4 mr-1.5" />}
           {generating ? "Generating AI Photo..." : backgroundImageUrl ? "Regenerate AI Photo" : "Generate AI Photo"}
         </Button>}
-        {artworkMode === "ai" && <div className="flex max-w-full flex-wrap items-center gap-1.5 rounded-lg border border-primary/20 bg-background p-1 shadow-sm">
-          <Select value={externalToolId} onValueChange={setExternalToolId} disabled={generating || copyingPrompt}>
-            <SelectTrigger aria-label="External image tool" className="h-8 w-[165px] border-0 bg-muted/40 px-2 text-xs font-semibold">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="celebration-workspace">
-              {EXTERNAL_ARTWORK_TOOLS.map(({ id, name, Icon, tone }) => <SelectItem key={id} value={id} className="text-xs">
-                <span className="inline-flex items-center gap-2">
-                  <Icon aria-hidden="true" className="h-4 w-4 shrink-0 drop-shadow-sm" style={{ color: `hsl(var(--studio-${tone}))` }} />
-                  {name}
-                </span>
-              </SelectItem>)}
-            </SelectContent>
-          </Select>
-          {generating || copyingPrompt ? <Button type="button" size="sm" variant="secondary" className="h-8 px-2 text-xs shadow-sm" disabled>
-          <Copy className="w-3.5 h-3.5 mr-1.5" />
-          {copyingPrompt ? "Copying Prompt..." : "Copy Prompt & Open"}
-        </Button> : <GuidanceButton asChild size="sm" variant="secondary" className="h-8 px-2 text-xs shadow-sm" blockedReason={!aiPrompt.trim() ? `Enter a poster prompt before opening ${externalTool.name}.` : null} focusSelector="#cel-ai-prompt" onClick={() => void handleOpenExternalTool()} title={`Opens ${externalTool.name} directly and tries to copy your prompt. Paste it yourself; no automatic generation or image import.`}>
-          <a href={externalTool.url} aria-label={`Copy Prompt & Open ${externalTool.name}`} target="_blank" rel="noopener noreferrer">
-            <Copy className="w-3.5 h-3.5 mr-1.5" />
-            Copy Prompt &amp; Open
-          </a>
-        </GuidanceButton>}
-        </div>}
+        {artworkMode === "ai" && <DropdownMenu open={toolMenuOpen} onOpenChange={handleToolMenuChange}>
+          <DropdownMenuTrigger asChild>
+            <Button type="button" size="sm" variant="secondary" className="h-8 gap-1.5 px-2.5 text-xs shadow-sm" disabled={generating} title="Copies your prompt and opens the image tool you choose in a new tab. No automatic generation or image import.">
+              <Copy className="h-3.5 w-3.5" />
+              Copy Prompt &amp; Open
+              <ChevronDown className="h-3 w-3 opacity-70" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="celebration-workspace min-w-[230px]">
+            <DropdownMenuLabel className="px-2 py-1 text-[11px] font-semibold text-muted-foreground">Copy your prompt and open a free image tool</DropdownMenuLabel>
+            {EXTERNAL_ARTWORK_TOOLS.map(({ id, name, url, Icon, tone }) => <DropdownMenuItem key={id} asChild onSelect={() => void handleOpenExternalTool(name)}>
+              <a href={url} aria-label={`Copy Prompt & Open ${name}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-xs">
+                <Icon aria-hidden="true" className="h-4 w-4 shrink-0 drop-shadow-sm" style={{ color: `hsl(var(--studio-${tone}))` }} />
+                {name}
+              </a>
+            </DropdownMenuItem>)}
+          </DropdownMenuContent>
+        </DropdownMenu>}
+        {artworkMode === "ai" && promptGuidance && <p role="alert" className="basis-full text-xs font-medium text-destructive">{promptGuidance}</p>}
 
         {artworkMode === "upload" && <Button
           type="button"

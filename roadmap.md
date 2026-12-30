@@ -622,3 +622,7 @@
 # External artwork selector
 - [x] Add a compact icon dropdown for all seven suggested image tools, with recommended choices first and safe direct opening.
 - [x] All 19 artwork tests pass; desktop, tablet and phone checks confirm all seven selections, unchanged prompt, secure new tabs and clipboard recovery. Destination content was intercepted; no images or social posts sent. Compilation clean; live release unverified.
+
+# Single image tool button
+- [x] Merge the external image tool dropdown and the copy-and-open action into one "Copy Prompt & Open" button that opens the compact icon list.
+- [x] 18 artwork tests pass; signed-in desktop/tablet/phone checks confirm one button, seven tools in order, real new-tab opening for all seven, prompt copying and empty-prompt guidance.
