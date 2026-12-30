@@ -58,7 +58,7 @@ describe('external video prompts', () => {
     render(<ExternalVideoPrompt />);
     fireEvent.click(screen.getByText('AI Video Prompt (Optional)'));
     openMenu();
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Copy Prompt & Open Google Flow' }));
+    expect(fireEvent.click(screen.getByRole('menuitem', { name: 'Copy Prompt & Open Google Flow' }))).toBe(false);
     await waitFor(() => expect(screen.getByLabelText('Video scene prompt')).toHaveFocus());
     expect(screen.getByRole('alert')).toHaveTextContent('Enter a video prompt');
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
