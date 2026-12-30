@@ -601,3 +601,7 @@
 - [x] Optimize oversized local photographs without cropping; retain direct GitHub storage and leave video media and private parent albums unchanged.
 - [x] Provide small previews for public gallery cards and defer off-screen homepage photos.
 - [x] All 35 optimized photos decode; their total falls from 86.07 MB to 14.40 MB. All 18 focused tests, clean compilation and desktop/tablet/phone photo, gallery-zoom and tour checks pass. Existing small-screen social-dock overlap can cover the gallery Next arrow; direct photo dots still work and controls remain unchanged. Save the automatic release; deployment completion is not yet verified.
+
+# Compact Celebration Studio
+- [x] Simplify poster and reel layouts with compact expandable controls and vibrant actions, preserving all behaviour.
+- [x] Verify signed-in layouts at 1280, 768, 449 and 390 px; disclosure state, timing, audio guidance, poster editing and publishing controls pass. All 36 focused tests pass and compilation is clean; no AI generation or publication sent. Hostinger release completion remains unverified.

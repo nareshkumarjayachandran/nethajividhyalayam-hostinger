@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import { CheckCircle2, Download, Film, Loader2, Trash2, Upload } from 'lucide-react';
+import { CheckCircle2, Download, Film, Loader2, Trash2, Upload, SlidersHorizontal, Music, Images, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { validateReelFile, validateReelDuration, readReelDuration } from '@/lib/celebrationVideo';
 import { Input } from '@/components/ui/input';
@@ -14,6 +14,7 @@ import { DEFAULT_TITLE_SECONDS, type TitleTiming, REEL_LABELS, type ReelQuality,
 
 import { DEFAULT_REEL_AUDIO } from '@/lib/reelAudio';
 import ReelAudioPanel from './ReelAudioPanel';
+import StudioSection from './StudioSection';
 
 type SelectedReel = { url: string; name: string; size: number; duration: number; file: File };
 
@@ -91,11 +92,11 @@ export default function EventVideoPanel({ active, studioPhoto }: { active: boole
           </div>
           {ready && <Button variant="outline" onClick={() => { const link = document.createElement('a'); link.href = output.url; link.download = output.name; document.body.appendChild(link); link.click(); link.remove(); }}><Download className="h-4 w-4 mr-2" />Download Finished MP4</Button>}
         </div>
-      ) : <div className="min-h-64 flex items-center justify-center border border-dashed border-border rounded-lg bg-muted/30 text-muted-foreground"><Film className="w-12 h-12" aria-hidden="true" /></div>;
+      ) : <div className="min-h-32 flex items-center justify-center border border-dashed border-border rounded-lg bg-muted/30 text-muted-foreground"><Film className="w-12 h-12" aria-hidden="true" /></div>;
 
   return (
-    <div className="space-y-5">
-      <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 space-y-3">
+    <div className="space-y-3 studio-tone-video">
+      <div className="rounded-xl border border-primary/20 bg-primary/5 p-3 space-y-2">
         <h2 className="font-serif text-xl font-bold text-primary">Event Video Reel</h2>
         <p className="text-sm text-muted-foreground">One connected workspace: optional photo opening → event video → finished MP4 → website.</p>
         <ol aria-label="Video creation steps" className="grid grid-cols-2 lg:grid-cols-4 gap-2 text-xs font-medium">
@@ -108,6 +109,7 @@ export default function EventVideoPanel({ active, studioPhoto }: { active: boole
         <div className="space-y-2"><Label htmlFor="reel-date">Event Date</Label><Input id="reel-date" type="date" value={date} onChange={event => setDate(event.target.value)} /></div>
         <Label className="flex items-center gap-2 sm:col-span-2"><Checkbox checked={alreadyBranded} onCheckedChange={value => { setAlreadyBranded(value === true); setFinished(null); }} />MP4 already includes the school logo and title</Label>
       </fieldset>
+      <StudioSection title="Label, Timing & Video Quality" icon={SlidersHorizontal} tone="video">
       <fieldset disabled={publishing || composing || branding} className="space-y-2">
         <legend className="text-sm font-medium mb-2">Animated Occasion Label</legend>
         <div className="flex flex-wrap gap-2">{REEL_LABELS.map(style => <Button key={style.id} size="sm" variant={labelStyle === style.id ? 'default' : 'outline'} aria-pressed={labelStyle === style.id} onClick={() => setLabelStyle(style.id)}>{style.name}</Button>)}</div>
@@ -129,7 +131,11 @@ export default function EventVideoPanel({ active, studioPhoto }: { active: boole
         <p className="text-xs text-muted-foreground">{titleTiming === 'start' ? 'Title appears at the very start of the video.' : titleTiming === 'delay' ? `Opening footage plays for ${titleDelay} seconds, then the title appears. Short videos fit the title within the available time.` : 'Title appears near the end and finishes exactly when the video ends.'}</p>
         <p className="text-xs text-muted-foreground">Fades out at the selected time, or when the video ends. Applies to all four label styles, photo reels and baked MP4s.</p>
       </fieldset>
+      </StudioSection>
+      <StudioSection title="Audio & Background Music" icon={Music} tone="video">
       <ReelAudioPanel settings={audioSettings} active={active} disabled={publishing || composing || branding || checking} source={reel?.url} onChange={settings => { setAudioSettings(settings); setAlreadyBranded(false); }} />
+      </StudioSection>
+      <StudioSection title="1 · Photo Opening (Optional)" icon={Images} tone="photo">
       <PhotoReelCreator audioSettings={audioSettings} quality={quality} titleDuration={titleDuration} titleTiming={titleTiming} titleDelay={titleDelay} title={title} date={date} style={labelStyle} active={active} disabled={publishing || checking || branding} onOpeningChange={setOpening} onBusyChange={setComposing} studioPhoto={studioPhoto} onUse={(file, duration) => {
         const invalid = validateReelFile(file) || validateReelDuration(duration);
         if (invalid) { setError(invalid); return; }
@@ -137,7 +143,8 @@ export default function EventVideoPanel({ active, studioPhoto }: { active: boole
         setChecking(false); setError(''); setAlreadyBranded(true);
         setReel({ url: URL.createObjectURL(file), name: file.name, size: file.size, duration, file });
       }} />
-      <section className="rounded-xl border bg-muted/20 p-4 space-y-3" aria-label="Upload event video">
+      </StudioSection>
+      <section className="rounded-xl border bg-muted/20 p-3 space-y-2" aria-label="Upload event video">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="font-semibold text-primary">2. Upload Event MP4</h3>
         <div className="flex flex-wrap gap-2">
@@ -158,6 +165,7 @@ export default function EventVideoPanel({ active, studioPhoto }: { active: boole
           setError(''); setFinished({ url: URL.createObjectURL(file), name: file.name, size: file.size, duration, file });
         }} />
       </div>}
+      <StudioSection title="4 · Preview & Publish Finished Video" icon={Send} tone="publish" revealKey={ready ? 1 : 0}>
       <section id="event-video-publishing" aria-label="Preview and publish finished video" className="rounded-xl border border-primary/30 bg-primary/5 p-4 space-y-3">
         <h3 className="font-semibold text-primary">4. Preview &amp; Publish to Website</h3>
         {ready && videoPreview}
@@ -168,6 +176,7 @@ export default function EventVideoPanel({ active, studioPhoto }: { active: boole
         </div> : <p className="text-sm text-muted-foreground">Complete Step 3 to link your finished MP4 here. Photo-only reels can use “Use Photo-Only Reel for Publishing”.</p>}
         <VideoPublishPanel file={ready && !composing && !branding && !checking ? output?.file ?? null : null} duration={output?.duration ?? 0} title={title} date={date} alreadyBranded={ready} onBusyChange={setPublishing} />
       </section>
+      </StudioSection>
     </div>
   );
 }

@@ -12,6 +12,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import EventVideoPanel from "@/components/celebration/EventVideoPanel";
+import StudioSection from "@/components/celebration/StudioSection";
+import { CalendarDays, Type, Palette, SlidersHorizontal, Send } from "lucide-react";
 import EventsDisplaySelect from "@/components/celebration/EventsDisplaySelect";
 import { toast } from "@/hooks/use-toast";
 import { useArtworkPreference } from "@/hooks/useArtworkPreference";
@@ -462,35 +464,35 @@ const CelebrationStudio = () => {
 
   return (
     <>
-      <section className="bg-primary text-primary-foreground py-12 md:py-16">
-        <div className="container-custom text-center space-y-3">
+      <section className="bg-primary text-primary-foreground pt-10 pb-5 md:py-8">
+        <div className="container-custom text-center space-y-2">
           <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-accent">
             <Sparkles className="w-4 h-4" /> All-in-One School Posting Control
           </p>
-          <h1 className="font-serif text-3xl md:text-5xl font-bold">Celebration &amp; Banner Studio</h1>
-          <p className="text-primary-foreground/80 max-w-2xl mx-auto text-sm md:text-base">
+          <h1 className="font-serif text-2xl md:text-3xl font-bold max-w-[280px] sm:max-w-none mx-auto">Celebration &amp; Banner Studio</h1>
+          <p className="text-primary-foreground/80 max-w-[280px] sm:max-w-2xl mx-auto text-sm md:text-base">
             Pick a festival or school celebration, generate a branded Nethaji Vidhyalayam banner, copy English &amp; Tamil captions, and publish directly to your website.
           </p>
           <StaffBannerAccess onSignIn={() => { const email = document.getElementById("studio-gate-email"); email?.scrollIntoView({ behavior: "smooth", block: "center" }); email?.focus({ preventScroll: true }); }} />
         </div>
       </section>
 
-      <section className="py-10 bg-background">
-        <div className="container-custom space-y-8">
+      <section className="py-5 bg-background celebration-workspace">
+        <div className="container-custom space-y-4">
           {!studioAccess.isStaff ? <StudioStaffGate checking={studioAccess.checking} signedIn={!!studioAccess.user} error={studioAccess.error} /> : <>
           <Tabs value={mediaTab} onValueChange={setMediaTab}>
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-            <TabsList className="h-auto gap-2 rounded-2xl border border-border/60 bg-card p-1.5 shadow-md">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <TabsList className="h-auto gap-1 rounded-xl border border-border/60 bg-card p-1 shadow-sm">
               <TabsTrigger
                 value="photo"
-                className="gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-muted-foreground transition-all hover:text-foreground data-[state=active]:bg-gradient-to-r data-[state=active]:from-orange-500 data-[state=active]:via-pink-500 data-[state=active]:to-fuchsia-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-pink-500/30"
+                className="studio-tab studio-tone-photo text-sm font-semibold"
               >
                 <ImageIcon className="h-4 w-4" />
                 Photo Poster
               </TabsTrigger>
               <TabsTrigger
                 value="video"
-                className="gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-muted-foreground transition-all hover:text-foreground data-[state=active]:bg-gradient-to-r data-[state=active]:from-sky-500 data-[state=active]:via-indigo-500 data-[state=active]:to-violet-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-indigo-500/30"
+                className="studio-tab studio-tone-video text-sm font-semibold"
               >
                 <Clapperboard className="h-4 w-4" />
                 Event Video Reel
@@ -501,7 +503,8 @@ const CelebrationStudio = () => {
             <TabsContent value="video" forceMount className="data-[state=inactive]:hidden">
               <EventVideoPanel active={mediaTab === 'video'} studioPhoto={draft.backgroundImageUrl} />
             </TabsContent>
-            <TabsContent value="photo" forceMount className="space-y-8 data-[state=inactive]:hidden">
+            <TabsContent value="photo" forceMount className="space-y-3 studio-tone-photo data-[state=inactive]:hidden">
+          <StudioSection title="Occasions & Presets" icon={CalendarDays}>
           <DailyOccasionPicker onPick={pickDailyDraft} onYearChange={changePresetYear} selectedYear={presetYear} />
           {/* Step 1: Celebration Preset Bar */}
           <div data-testid="celebration-presets" className="space-y-3">
@@ -607,10 +610,13 @@ const CelebrationStudio = () => {
             )}
           </div>
 
+          </StudioSection>
+
           {/* Step 2: Editor + Live Banner Preview */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div className="lg:col-span-6 bg-card border border-border rounded-2xl p-6 shadow-sm space-y-5">
-              <h2 className="font-serif text-xl font-bold text-primary">2. Customize Banner Details</h2>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <div className="studio-editor lg:col-span-6 space-y-3">
+              <h2 className="text-sm font-semibold text-primary">Customize your poster</h2>
+              <StudioSection title="Photo & Artwork" icon={ImageIcon} defaultOpen>
 
               <PosterArtworkPanel
                 title={draft.title}
@@ -648,6 +654,8 @@ const CelebrationStudio = () => {
                 }
               />
 
+              </StudioSection>
+              <StudioSection title="Layout, Text Size & Position" icon={SlidersHorizontal} revealKey={focusMoveSignal}>
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-muted/30 px-3 py-2">
                 <span className="text-xs font-semibold text-foreground">Poster Layout</span>
                 <div className="flex items-center gap-1.5">
@@ -789,6 +797,8 @@ const CelebrationStudio = () => {
                 onReset={handleResetToDefault}
               />
 
+              </StudioSection>
+              <StudioSection title="Title, Greeting & Date" icon={Type} defaultOpen>
               <div className="space-y-3">
                 <div className="space-y-1.5">
                   <Label htmlFor="cel-title">Celebration Title</Label>
@@ -852,6 +862,8 @@ const CelebrationStudio = () => {
                 </div>
               </div>
 
+              </StudioSection>
+              <StudioSection title="Colours & Export Size" icon={Palette}>
               {/* Theme Picker */}
               <div className="space-y-2">
                 <Label>Banner Color Theme</Label>
@@ -985,13 +997,14 @@ const CelebrationStudio = () => {
                   ))}
                 </div>
               </div>
+              </StudioSection>
             </div>
 
             {/* Right Column: Live Banner & Social Sharing */}
-            <div className="lg:col-span-6 space-y-6">
-              <div className="bg-card border border-border rounded-2xl p-6 shadow-sm space-y-4">
+            <div className="lg:col-span-6 space-y-3">
+              <div className="studio-preview bg-card border border-border rounded-xl p-3 shadow-sm space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="font-serif text-xl font-bold text-primary">3. Live Branded Banner</h2>
+                  <h2 className="font-serif text-xl font-bold text-primary">Live Preview</h2>
                   <div className="flex flex-wrap items-center gap-1.5">
                     <GuidanceButton
                       type="button"
@@ -1061,7 +1074,8 @@ const CelebrationStudio = () => {
                 />
               </div>
 
-              <div className="bg-card border border-border rounded-2xl p-6 shadow-sm space-y-4">
+              <StudioSection title="Social Media Captions" icon={MessageCircle}>
+              <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="font-serif text-lg font-bold text-primary">Social Media Captions</h2>
                   <div className="flex items-center gap-1.5">
@@ -1124,11 +1138,14 @@ const CelebrationStudio = () => {
                   </Button>
                 </div>
               </div>
+              </StudioSection>
             </div>
           </div>
 
           {/* Step 4: Staff Publishing to Website */}
+          <StudioSection title="Publish Poster & Daily Broadcast" icon={Send} tone="publish">
           <StaffPublishPanel draft={draft} />
+          </StudioSection>
             </TabsContent>
           </Tabs>
           </>}
