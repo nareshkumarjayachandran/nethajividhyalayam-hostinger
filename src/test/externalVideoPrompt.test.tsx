@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ExternalVideoPrompt, { EXTERNAL_VIDEO_TOOLS } from '@/components/celebration/ExternalVideoPrompt';
+import { CINEMATIC_SCENE_TEMPLATE } from '@/lib/cinematicSceneTemplate';
 import { buildExternalVideoPrompt } from '@/lib/externalArtworkPrompt';
 const openMenu = () => fireEvent(screen.getByRole('button', { name: /Copy Prompt & Open/ }), new MouseEvent('pointerdown', { button: 0, bubbles: true, cancelable: true }));
 const prepare = () => {
@@ -53,14 +54,33 @@ describe('external video prompts', () => {
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Automatic copying was blocked'));
     expect((screen.getByLabelText('Full video prompt for manual copying') as HTMLTextAreaElement).value).toContain('MANDATORY SCHOOL FOOTER');
   });
-  it('focuses an empty scene instead of opening the menu', () => {
+  it('focuses an empty scene instead of opening an external tool', async () => {
     render(<ExternalVideoPrompt />);
     fireEvent.click(screen.getByText('AI Video Prompt (Optional)'));
     openMenu();
-    expect(screen.getByLabelText('Video scene prompt')).toHaveFocus();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Copy Prompt & Open Google Flow' }));
+    await waitFor(() => expect(screen.getByLabelText('Video scene prompt')).toHaveFocus());
     expect(screen.getByRole('alert')).toHaveTextContent('Enter a video prompt');
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
     expect(writeText).not.toHaveBeenCalled();
+  });
+  it('copies the exact master template without a scene or opening a tool', async () => {
+    render(<ExternalVideoPrompt />);
+    fireEvent.click(screen.getByText('AI Video Prompt (Optional)'));
+    openMenu();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Copy Cinematic Master Template' }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(CINEMATIC_SCENE_TEMPLATE));
+    expect(screen.getByLabelText('Video scene prompt')).toHaveValue('');
+    expect(screen.getByRole('status')).toHaveTextContent('No media was sent');
+    expect(screen.getByRole('button', { name: 'Copy Prompt & Open Google Flow' })).toBeInTheDocument();
+  });
+  it('retains the scene and offers manual template copying on clipboard failure', async () => {
+    writeText.mockRejectedValue(new Error('blocked'));
+    prepare();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Copy Cinematic Master Template' }));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Automatic copying was blocked'));
+    expect(screen.getByLabelText('Full video prompt for manual copying')).toHaveValue(CINEMATIC_SCENE_TEMPLATE);
+    expect(screen.getByLabelText('Video scene prompt')).toHaveValue('Indian children celebrating with gentle camera movement');
   });
   it('locks the prompt and menu during video processing', () => {
     render(<ExternalVideoPrompt disabled />);
