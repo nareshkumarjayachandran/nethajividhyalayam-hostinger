@@ -609,3 +609,8 @@
 # Compact Studio tick boxes
 - [x] Make native and custom tick boxes 14px squares with emerald-and-gold 3D styling; preserve their actions.
 - [x] Verify checked/unchecked states and keyboard use at 1280, 705 and 390 px; audio controls retain their settings, all 19 focused tests pass and compilation is clean. No upload or publication sent; live release is not yet verified.
+
+# Indian-first celebrations and manual Bing artwork
+- [x] Prioritise Indian same-day occasions in Studio and automatic posters/captions; preserve secondary international days and category filters.
+- [x] Replace Editorial Magazine choice with a compact Copy Prompt & Open Bing action by the AI prompt; preserve generation and uploads.
+- [x] All 299 focused tests pass; signed-in desktop/tablet/phone checks confirm daily picks and clipboard copy (Bing navigation simulated). Deployed daily function preview confirms Republic Day first without posting. Compilation is clean; save automatic release, with website deployment completion unverified. Existing YouTube status request returns 502; unrelated publishing remains unchecked.

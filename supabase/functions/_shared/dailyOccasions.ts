@@ -3,7 +3,7 @@ import { festivalsForYear } from './festivalDates.ts';
 export { FESTIVAL_DEFINITIONS, festivalDateForYear, festivalDateLabel, festivalDefinitionById } from './festivalDates.ts';
 export type DailyCategory = 'lunar' | 'global' | 'leaders' | 'festivals' | 'daily';
 export interface AnnualWeekday { month: number; weekday: number; occurrence: 1 | 2 | 3 | 4 | 'last' }
-export interface DailyOccasion { id: string; monthDay: string; title: string; category: DailyCategory; description: string; source: string; recurrence?: AnnualWeekday; endMonthDay?: string }
+export interface DailyOccasion { id: string; monthDay: string; title: string; category: DailyCategory; description: string; source: string; indian?: boolean; recurrence?: AnnualWeekday; endMonthDay?: string }
 export const DAILY_CATEGORIES: {id: DailyCategory; label: string}[] = [
  {id:'lunar',label:'🌙 Lunar & Tamil Festivals'},
  {id:'global',label:'Student & Global Days'}, {id:'leaders',label:'Freedom Fighters & Icons'},
@@ -358,8 +358,23 @@ const dayRows: DayRow[] = [
  ["12-27","International Day of Epidemic Preparedness","https://www.un.org/en/observances/epidemic-preparedness-day"],
 ];
 const slug=(s:string)=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const indianLeaderPages = new Set([
+ 'Savitribai_Phule','Velu_Nachiyar','Veerapandiya_Kattabomman','Swami_Vivekananda','Subhas_Chandra_Bose',
+ 'Lala_Lajpat_Rai','Mahatma_Gandhi','Sarojini_Naidu','Shivaji','Chandra_Shekhar_Azad','Bhagat_Singh',
+ 'Jyotirao_Phule','B._R._Ambedkar','Rabindranath_Tagore','Jawaharlal_Nehru','Rani_of_Jhansi','K._Kamaraj',
+ 'Bal_Gangadhar_Tilak','A._P._J._Abdul_Kalam','Pingali_Venkayya','Vikram_Sarabhai','Sri_Aurobindo',
+ 'Mother_Teresa','Dhyan_Chand','Sarvepalli_Radhakrishnan','V._O._Chidambaram_Pillai','Subramania_Bharati',
+ 'M._Visvesvaraya','Lal_Bahadur_Shastri','Ramalinga_Swamigal','Homi_J._Bhabha','Vallabhbhai_Patel',
+ 'C._V._Raman','Birsa_Munda','Lachit_Borphukan','Jagadish_Chandra_Bose','Rajendra_Prasad','Khudiram_Bose',
+ 'Srinivasa_Ramanujan','Atal_Bihari_Vajpayee',
+]);
+const isIndianDay = (title: string) => /\bIndia(?:n)?\b|^National\b|^Armed Forces Flag Day/.test(title);
+const occasionPriority = (o: DailyOccasion) => o.category === 'festivals' || o.category === 'lunar' ? 0 : o.indian || (o.category === 'global' && isIndianDay(o.title)) ? 1 : o.category === 'daily' ? 3 : 2;
+export function orderDailyOccasions(occasions: DailyOccasion[]): DailyOccasion[] {
+ return [...occasions].sort((a,b) => occasionPriority(a)-occasionPriority(b) || a.title.localeCompare(b.title));
+}
 export const DAILY_OCCASIONS: DailyOccasion[] = [
- ...leaderRows.map(([monthDay,name,anniversary,page])=>({id:slug(`${monthDay}-${name}-${anniversary}`),monthDay,title:`${name} — ${anniversary}`,category:'leaders' as const,description:`Honouring ${name}; inspiring young minds to learn, serve and contribute with integrity.`,source:`https://en.wikipedia.org/wiki/${page}`})),
+ ...leaderRows.map(([monthDay,name,anniversary,page])=>({id:slug(`${monthDay}-${name}-${anniversary}`),monthDay,title:`${name} — ${anniversary}`,category:'leaders' as const,indian:indianLeaderPages.has(page ?? ''),description:`Honouring ${name}; inspiring young minds to learn, serve and contribute with integrity.`,source:`https://en.wikipedia.org/wiki/${page}`})),
  ...dayRows.map(([monthDay,title,source,recurrence,endMonthDay])=>({id:slug(`${monthDay}-${title}`),monthDay,title,category:'global' as const,description:`Learning together through ${title}, with kindness, curiosity and respect for everyone.`,source:source ?? `https://en.wikipedia.org/wiki/${title.replace(/ /g,'_')}`, ...(recurrence ? {recurrence} : {}), ...(endMonthDay ? {endMonthDay} : {})})),
  ...[['01-26','Republic Day'],['08-15','Independence Day'],['12-25','Christmas']].map(([monthDay,title])=>({id:slug(title),monthDay,title,category:'festivals' as const,description:`Nethaji Vidhyalayam joins in the spirit of ${title}, nurturing unity, joy and respect.`,source:`https://en.wikipedia.org/wiki/${title.replace(/ /g,'_')}`})),
 ];
@@ -378,7 +393,7 @@ export function annualOccasionsForYear(year: number): DailyOccasion[] {
    day = 1 + (rule.weekday - firstWeekday + 7) % 7 + (rule.occurrence - 1) * 7;
   }
   return {...occasion, monthDay: `${String(rule.month).padStart(2,'0')}-${String(day).padStart(2,'0')}`};
- }), ...festivalsForYear(year)].sort((a,b) => a.monthDay.localeCompare(b.monthDay) || a.title.localeCompare(b.title));
+ }), ...festivalsForYear(year)].sort((a,b) => a.monthDay.localeCompare(b.monthDay) || occasionPriority(a)-occasionPriority(b) || a.title.localeCompare(b.title));
 }
 const dailyThemes = ['Every Child Deserves a Place to Shine','Kindness Makes Our School Stronger','Curious Minds, Bright Futures','Healthy Children, Happy Learning','Protect Our Soil, Grow Our Future','Read, Imagine, Discover','Together We Learn and Grow'];
 export function occasionsForDate(date:string, categories:DailyCategory[]=DAILY_CATEGORIES.map(c=>c.id), extras:DailyOccasion[]=[]):DailyOccasion[] {
@@ -388,7 +403,7 @@ export function occasionsForDate(date:string, categories:DailyCategory[]=DAILY_C
  // An exact-date staff entry replaces the same festival, not a second automated poster.
  const dated = annual.filter(o=>o.endMonthDay ? monthDay>=o.monthDay && monthDay<=o.endMonthDay : o.monthDay===monthDay);
  const matches=[...dated.filter(o=>!extras.some(e=>(e.category===o.category || (e.category==='festivals' && o.category==='lunar')) && (e.id===o.id || normalize(e.title)===normalize(o.title)))),...extras].filter(o=>categories.includes(o.category));
- if(matches.length || !categories.includes('daily')) return matches;
+ if(matches.length || !categories.includes('daily')) return orderDailyOccasions(matches);
  const day=Math.floor(Date.parse(`${date}T00:00:00Z`)/86400000);
  const title=dailyThemes[((day%7)+7)%7];
  return [{id:`daily-${date}`,monthDay,title,category:'daily',description:'Nurturing values, creativity, care for nature and joyful learning at Nethaji Vidhyalayam.',source:''}];
@@ -398,6 +413,7 @@ export function dailyRunDecision(settings:{enabled:boolean;pause_reason:string},
  return settings.enabled || manual ? 'run' : 'off';
 }
 export function dailyPosterContent(date:string, occasions:DailyOccasion[], hour = 0) {
+ occasions=orderDailyOccasions(occasions);
  const primary=occasions[0];
  if(!primary) throw new Error('No occasion selected');
  const titles=occasions.map(o=>o.title);

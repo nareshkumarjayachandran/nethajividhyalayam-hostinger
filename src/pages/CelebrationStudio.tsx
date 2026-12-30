@@ -662,7 +662,6 @@ const CelebrationStudio = () => {
                   {(
                     [
                       { id: "classic", label: "Classic Banner" },
-                      { id: "editorial", label: "Editorial Magazine" },
                     ] as const
                   ).map((opt) => {
                     const active = (draft.posterLayout ?? "classic") === opt.id;

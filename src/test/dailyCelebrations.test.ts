@@ -2,6 +2,31 @@ import { describe, it, expect } from 'vitest';
 import { DAILY_CATEGORIES, DAILY_OCCASIONS, DAILY_SCHEDULE_UTC, annualOccasionsForYear, dailyRunDecision, occasionsForDate, schoolDate, dailyPosterContent } from '@/lib/dailyCelebrations';
 import officialFixedDates from './fixtures/unObservanceDates.json';
 describe('Daily celebration automation', () => {
+  it('puts Republic Day before Clean Energy in picks, greeting, captions and artwork', () => {
+    const occasions = occasionsForDate('2027-01-26');
+    expect(occasions.map(o => o.title)).toEqual(['Republic Day', 'International Day of Clean Energy']);
+    const content = dailyPosterContent('2027-01-26', [...occasions].reverse());
+    expect(content.title).toBe('Republic Day');
+    expect(content.greeting).toBe('Nethaji Vidhyalayam joins in the spirit of Republic Day, nurturing unity, joy and respect. Also today: International Day of Clean Energy.');
+    expect(content.captionEn.indexOf('Republic Day')).toBeLessThan(content.captionEn.indexOf('International Day of Clean Energy'));
+    expect(content.captionTa.indexOf('Republic Day')).toBeLessThan(content.captionTa.indexOf('International Day of Clean Energy'));
+    expect(content.aiPrompt).toContain('Republic Day');
+    expect(annualOccasionsForYear(2027).filter(o => o.monthDay === '01-26').map(o => o.title)).toEqual(occasions.map(o => o.title));
+  });
+  it('prioritises Indian leaders and national days without dropping international days', () => {
+    const leaders = occasionsForDate('2027-11-07', ['leaders']);
+    expect(leaders.map(o => o.title)).toEqual(['Sir C. V. Raman — Birth anniversary', 'Marie Curie — Birth anniversary']);
+    const days = occasionsForDate('2027-01-24', ['global']);
+    expect(days[0].title).toBe('National Girl Child Day');
+    expect(days.map(o => o.title)).toContain('International Day of Education');
+    expect(occasionsForDate('2027-01-26', ['global']).map(o => o.title)).toEqual(['International Day of Clean Energy']);
+  });
+  it('prioritises dated Indian festivals over international occasions', () => {
+    const extra = {id:'campus-festival',monthDay:'01-26',title:'Campus Pongal Celebration',category:'festivals' as const,description:'School festival',source:''};
+    const occasions = occasionsForDate('2027-01-26', ['festivals', 'global'], [extra]);
+    expect(occasions.slice(0,2).map(o => o.category)).toEqual(['festivals','festivals']);
+    expect(occasions.at(-1)?.title).toBe('International Day of Clean Energy');
+  });
   it('checks at the top of every India-time hour', () => {
     expect(DAILY_SCHEDULE_UTC).toBe('30 * * * *');
     expect(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date('2026-12-03T18:30:00Z'))).toBe('00:00');

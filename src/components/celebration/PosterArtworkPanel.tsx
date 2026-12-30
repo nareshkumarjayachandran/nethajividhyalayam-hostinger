@@ -1,7 +1,7 @@
 import { GuidanceButton } from "@/components/ui/guidance-button";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { FunctionsHttpError } from "@supabase/supabase-js";
-import { ChevronLeft, ChevronRight, FolderOpen, ImagePlus, Loader2, Palette, Sparkles, Star, Trash2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Copy, FolderOpen, ImagePlus, Loader2, Palette, Sparkles, Star, Trash2, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -72,6 +72,32 @@ const PosterArtworkPanel = ({
   const pcPhotosRef = useRef<LocalCampusPhoto[]>([]);
   const aiEntryStartedRef = useRef(false);
   const generatingRef = useRef(false);
+  const [copyingPrompt, setCopyingPrompt] = useState(false);
+
+  const handleOpenBing = async () => {
+    if (copyingPrompt || generating) return;
+    const prompt = aiPrompt.trim();
+    if (!prompt) return;
+    // Open synchronously on the click; clipboard awaits must not cause a popup block.
+    const tab = window.open("about:blank", "_blank");
+    if (!tab) {
+      setStatusMessage("Allow pop-ups for this site, then try Copy Prompt & Open Bing again.");
+      return;
+    }
+    tab.opener = null;
+    setCopyingPrompt(true);
+    try {
+      await navigator.clipboard.writeText(prompt);
+      tab.location.href = "https://www.bing.com/images/create/ai-image-generator?FORM=IRPGEN";
+      setStatusMessage("Prompt copied. Paste it in Bing, generate and download your image, then use Upload Campus Photo here. This button uses 0 Lovable AI credits; Bing may have its own limits.");
+    } catch {
+      tab.close();
+      setStatusMessage("Could not copy the prompt. Select and copy it manually, or allow clipboard access and try again.");
+      document.getElementById("cel-ai-prompt")?.focus();
+    } finally {
+      setCopyingPrompt(false);
+    }
+  };
 
   useEffect(() => {
     pcPhotosRef.current = pcPhotos;
@@ -333,6 +359,10 @@ const PosterArtworkPanel = ({
           {generating ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : <Sparkles className="w-4 h-4 mr-1.5" />}
           {generating ? "Generating AI Photo..." : backgroundImageUrl ? "Regenerate AI Photo" : "Generate AI Photo"}
         </Button>}
+        {artworkMode === "ai" && <GuidanceButton type="button" size="sm" variant="secondary" className="shadow-sm" disabled={generating || copyingPrompt} blockedReason={!aiPrompt.trim() ? "Enter a poster prompt before opening Bing." : null} focusSelector="#cel-ai-prompt" onClick={() => void handleOpenBing()} title="Copies your prompt; paste it yourself in Bing. No automatic generation or image import.">
+          <Copy className="w-3.5 h-3.5 mr-1.5" />
+          {copyingPrompt ? "Copying Prompt..." : "Copy Prompt & Open Bing"}
+        </GuidanceButton>}
 
         {artworkMode === "upload" && <Button
           type="button"
