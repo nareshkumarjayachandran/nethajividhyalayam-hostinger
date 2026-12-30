@@ -605,3 +605,7 @@
 # Compact Celebration Studio
 - [x] Simplify poster and reel layouts with compact expandable controls and vibrant actions, preserving all behaviour.
 - [x] Verify signed-in layouts at 1280, 768, 449 and 390 px; disclosure state, timing, audio guidance, poster editing and publishing controls pass. All 36 focused tests pass and compilation is clean; no AI generation or publication sent. Hostinger release completion remains unverified.
+
+# Compact Studio tick boxes
+- [x] Make native and custom tick boxes 14px squares with emerald-and-gold 3D styling; preserve their actions.
+- [x] Verify checked/unchecked states and keyboard use at 1280, 705 and 390 px; audio controls retain their settings, all 19 focused tests pass and compilation is clean. No upload or publication sent; live release is not yet verified.

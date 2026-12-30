@@ -10,6 +10,9 @@
     --studio-video: 222 82% 46%;
     --studio-publish: 166 84% 27%;
     --studio-warm: 24 90% 42%;
+    --studio-check: 160 88% 28%;
+    --studio-check-light: 153 78% 42%;
+    --studio-check-gold: 44 96% 72%;
   }
   .dark .celebration-workspace {
     --studio-photo: 292 85% 76%;
@@ -33,6 +36,34 @@
   .studio-section-body > section, .studio-section-body > div.rounded-xl { border: 0; padding: 0; background: transparent; box-shadow: none; }
   .celebration-workspace button { white-space: normal; height: auto; min-height: 2rem; }
   .celebration-workspace button svg { flex-shrink: 0; }
+  .celebration-workspace input[type="checkbox"],
+  .celebration-workspace button[role="checkbox"] {
+    width: 14px; height: 14px; min-width: 14px; min-height: 14px;
+    padding: 0; flex-shrink: 0; border-radius: 2px;
+    border: 1px solid hsl(var(--studio-check));
+    background: hsl(var(--background));
+    box-shadow: inset 0 1px 2px hsl(var(--foreground) / .12);
+    vertical-align: middle;
+  }
+  .celebration-workspace input[type="checkbox"] { appearance: none; position: relative; cursor: pointer; }
+  .celebration-workspace input[type="checkbox"]:checked,
+  .celebration-workspace button[role="checkbox"][data-state="checked"] {
+    background: linear-gradient(145deg, hsl(var(--studio-check-light)), hsl(var(--studio-check)) 65%);
+    color: hsl(var(--studio-check-gold));
+    box-shadow: inset 0 1px 1px hsl(var(--studio-check-gold) / .55), 0 2px 0 hsl(var(--studio-check) / .6), 0 3px 5px hsl(var(--studio-check) / .2);
+  }
+  .celebration-workspace input[type="checkbox"]:checked::after {
+    content: ""; position: absolute; left: 4px; top: 1px;
+    width: 4px; height: 8px; border: solid hsl(var(--studio-check-gold));
+    border-width: 0 2px 2px 0; transform: rotate(45deg);
+  }
+  .celebration-workspace button[role="checkbox"] svg { width: 12px; height: 12px; color: hsl(var(--studio-check-gold)) !important; stroke-width: 3; }
+  .celebration-workspace input[type="checkbox"]:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 3px; }
+  .celebration-workspace input[type="checkbox"]:disabled { cursor: not-allowed; opacity: .5; }
+  @media (forced-colors: active) {
+    .celebration-workspace input[type="checkbox"] { appearance: auto; }
+    .celebration-workspace input[type="checkbox"]:checked::after { display: none; }
+  }
   .celebration-workspace button:not([aria-pressed="true"]):not([data-state="active"]):not(.bg-primary):not(.bg-destructive) svg { color: hsl(var(--studio-tone, var(--studio-video))); }
   .celebration-workspace .studio-tab { padding: .5rem .75rem; border-radius: .65rem; gap: .4rem; }
   .celebration-workspace .studio-tab[data-state="active"] { color: hsl(var(--primary-foreground)); background: linear-gradient(125deg, hsl(var(--studio-tone)), hsl(var(--primary))); box-shadow: 0 3px 8px hsl(var(--studio-tone) / .2); }
