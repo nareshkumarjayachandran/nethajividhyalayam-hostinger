@@ -78,22 +78,13 @@ const PosterArtworkPanel = ({
     if (copyingPrompt || generating) return;
     const prompt = aiPrompt.trim();
     if (!prompt) return;
-    // Open synchronously on the click; clipboard awaits must not cause a popup block.
-    const tab = window.open("about:blank", "_blank");
-    if (!tab) {
-      setStatusMessage("Allow pop-ups for this site, then try Copy Prompt & Open Bing again.");
-      return;
-    }
-    tab.opener = null;
+    // The link opens Bing directly; clipboard success must never gate navigation.
     setCopyingPrompt(true);
     try {
       await navigator.clipboard.writeText(prompt);
-      tab.location.href = "https://www.bing.com/images/create/ai-image-generator?FORM=IRPGEN";
       setStatusMessage("Prompt copied. Paste it in Bing, generate and download your image, then use Upload Campus Photo here. This button uses 0 Lovable AI credits; Bing may have its own limits.");
     } catch {
-      tab.close();
-      setStatusMessage("Could not copy the prompt. Select and copy it manually, or allow clipboard access and try again.");
-      document.getElementById("cel-ai-prompt")?.focus();
+      setStatusMessage("Bing opens separately. Automatic copying was blocked: select and copy the prompt here, then paste it in Bing. If no tab appeared, allow new tabs or pop-ups for this site and try again.");
     } finally {
       setCopyingPrompt(false);
     }
@@ -359,10 +350,15 @@ const PosterArtworkPanel = ({
           {generating ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : <Sparkles className="w-4 h-4 mr-1.5" />}
           {generating ? "Generating AI Photo..." : backgroundImageUrl ? "Regenerate AI Photo" : "Generate AI Photo"}
         </Button>}
-        {artworkMode === "ai" && <GuidanceButton type="button" size="sm" variant="secondary" className="shadow-sm" disabled={generating || copyingPrompt} blockedReason={!aiPrompt.trim() ? "Enter a poster prompt before opening Bing." : null} focusSelector="#cel-ai-prompt" onClick={() => void handleOpenBing()} title="Copies your prompt; paste it yourself in Bing. No automatic generation or image import.">
+        {artworkMode === "ai" && (generating || copyingPrompt ? <Button type="button" size="sm" variant="secondary" className="shadow-sm" disabled>
           <Copy className="w-3.5 h-3.5 mr-1.5" />
           {copyingPrompt ? "Copying Prompt..." : "Copy Prompt & Open Bing"}
-        </GuidanceButton>}
+        </Button> : <GuidanceButton asChild size="sm" variant="secondary" className="shadow-sm" blockedReason={!aiPrompt.trim() ? "Enter a poster prompt before opening Bing." : null} focusSelector="#cel-ai-prompt" onClick={() => void handleOpenBing()} title="Opens Bing directly and tries to copy your prompt. Paste it yourself in Bing; no automatic generation or image import.">
+          <a href="https://www.bing.com/images/create/ai-image-generator?FORM=IRPGEN" target="_blank" rel="noopener noreferrer">
+            <Copy className="w-3.5 h-3.5 mr-1.5" />
+            Copy Prompt &amp; Open Bing
+          </a>
+        </GuidanceButton>)}
 
         {artworkMode === "upload" && <Button
           type="button"

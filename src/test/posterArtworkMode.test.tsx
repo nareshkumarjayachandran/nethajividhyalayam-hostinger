@@ -7,41 +7,42 @@ describe('Artwork mode choices', () => {
   it('copies the prompt and opens Bing without AI generation or changing artwork', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', {configurable:true,value:{writeText}});
-    const tab = {opener: window, location:{href:''}, close:vi.fn()};
-    const open = vi.spyOn(window, 'open').mockReturnValue(tab as unknown as Window);
     const onImage = vi.fn();
     render(<PosterArtworkPanel title="Republic Day" aiPrompt="Indian children celebrating Republic Day" formatId="square" artworkMode="ai" onArtworkModeChange={vi.fn()} onPromptChange={vi.fn()} onImageChange={onImage} />);
-    fireEvent.click(screen.getByRole('button', {name:'Copy Prompt & Open Bing'}));
-    await waitFor(() => expect(tab.location.href).toBe('https://www.bing.com/images/create/ai-image-generator?FORM=IRPGEN'));
+    const link = screen.getByRole('link', {name:'Copy Prompt & Open Bing'});
+    expect(link).toHaveAttribute('href', 'https://www.bing.com/images/create/ai-image-generator?FORM=IRPGEN');
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(fireEvent.click(link)).toBe(true);
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Prompt copied'));
     expect(writeText).toHaveBeenCalledWith('Indian children celebrating Republic Day');
-    expect(tab.opener).toBeNull();
     expect(invoke).not.toHaveBeenCalled();
     expect(onImage).not.toHaveBeenCalled();
-    open.mockRestore();
   });
-  it('keeps Bing closed when copying fails and explains recovery', async () => {
+  it('allows direct Bing navigation when copying fails and explains manual copying', async () => {
     Object.defineProperty(navigator, 'clipboard', {configurable:true,value:{writeText:vi.fn().mockRejectedValue(new Error('denied'))}});
-    const tab = {opener: window, location:{href:''}, close:vi.fn()};
-    const open = vi.spyOn(window, 'open').mockReturnValue(tab as unknown as Window);
     render(<PosterArtworkPanel title="Republic Day" aiPrompt="Indian children celebrating" formatId="square" artworkMode="ai" onArtworkModeChange={vi.fn()} onPromptChange={vi.fn()} onImageChange={vi.fn()} />);
-    fireEvent.click(screen.getByRole('button', {name:'Copy Prompt & Open Bing'}));
-    await waitFor(() => expect(tab.close).toHaveBeenCalledOnce());
-    expect(tab.location.href).toBe('');
-    expect(screen.getByRole('status')).toHaveTextContent('Could not copy the prompt');
+    expect(fireEvent.click(screen.getByRole('link', {name:'Copy Prompt & Open Bing'}))).toBe(true);
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Automatic copying was blocked'));
     expect(invoke).not.toHaveBeenCalled();
-    open.mockRestore();
   });
-  it('does not open Bing for an empty prompt or blocked popup', async () => {
-    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+  it('blocks navigation for an empty prompt and focuses the prompt field', () => {
     const props = {title:'Republic Day',aiPrompt:'',formatId:'square' as const,artworkMode:'ai' as const,onArtworkModeChange:vi.fn(),onPromptChange:vi.fn(),onImageChange:vi.fn()};
-    const {rerender} = render(<PosterArtworkPanel {...props} />);
-    fireEvent.click(screen.getByRole('button', {name:'Copy Prompt & Open Bing'}));
-    expect(open).not.toHaveBeenCalled();
-    rerender(<PosterArtworkPanel {...props} aiPrompt="Indian children celebrating" />);
-    fireEvent.click(screen.getByRole('button', {name:'Copy Prompt & Open Bing'}));
-    expect(screen.getByRole('status')).toHaveTextContent('Allow pop-ups');
+    render(<PosterArtworkPanel {...props} />);
+    expect(fireEvent.click(screen.getByRole('link', {name:'Copy Prompt & Open Bing'}))).toBe(false);
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter a poster prompt');
+    expect(document.getElementById('cel-ai-prompt')).toHaveFocus();
     expect(invoke).not.toHaveBeenCalled();
-    open.mockRestore();
+  });
+  it('does not wait for clipboard completion before allowing Bing navigation', async () => {
+    let finishCopy!: () => void;
+    const writeText = vi.fn(() => new Promise<void>(resolve => { finishCopy = resolve; }));
+    Object.defineProperty(navigator, 'clipboard', {configurable:true,value:{writeText}});
+    render(<PosterArtworkPanel title="Republic Day" aiPrompt="Indian children celebrating" formatId="square" artworkMode="ai" onArtworkModeChange={vi.fn()} onPromptChange={vi.fn()} onImageChange={vi.fn()} />);
+    expect(fireEvent.click(screen.getByRole('link', {name:'Copy Prompt & Open Bing'}))).toBe(true);
+    expect(screen.getByRole('button', {name:'Copying Prompt...'})).toBeDisabled();
+    finishCopy();
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Prompt copied'));
   });
   beforeEach(() => invoke.mockReset().mockResolvedValue({data:{imageDataUrl:'data:image/png;base64,test'},error:null}));
   it('toggles already-branded photos without uploading or generating artwork', () => {

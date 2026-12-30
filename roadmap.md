@@ -614,3 +614,7 @@
 - [x] Prioritise Indian same-day occasions in Studio and automatic posters/captions; preserve secondary international days and category filters.
 - [x] Replace Editorial Magazine choice with a compact Copy Prompt & Open Bing action by the AI prompt; preserve generation and uploads.
 - [x] All 299 focused tests pass; signed-in desktop/tablet/phone checks confirm daily picks and clipboard copy (Bing navigation simulated). Deployed daily function preview confirms Republic Day first without posting. Compilation is clean; save automatic release, with website deployment completion unverified. Existing YouTube status request returns 502; unrelated publishing remains unchecked.
+
+# Bing button opening fix
+- [x] Open Bing directly through a new-tab link, independent of clipboard copying; preserve prompt guidance and work-in-progress locks.
+- [x] All 12 artwork tests pass; signed-in desktop/tablet/phone checks confirm actual new-tab opening, blocked-copy recovery and successful clipboard copy. Bing destination content was intercepted; no image generated or social post sent. Compilation is clean; live release remains unverified.
