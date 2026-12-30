@@ -1,0 +1,1 @@
+ALTER POLICY "Staff update display range" ON public.celebration_display_settings USING ((select public.has_role((select auth.uid()),'admin')) OR (select public.has_role((select auth.uid()),'staff'))) WITH CHECK ((select public.has_role((select auth.uid()),'admin')) OR (select public.has_role((select auth.uid()),'staff')));

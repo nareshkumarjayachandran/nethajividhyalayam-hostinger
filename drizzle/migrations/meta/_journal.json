@@ -148,6 +148,20 @@
       "when": 1797435866588,
       "tag": "0020_translator_history_original_media",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1798650522231,
+      "tag": "0021_events_announcement_display",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1798650538578,
+      "tag": "0022_optimize_display_setting_policy",
+      "breakpoints": true
     }
   ]
 }

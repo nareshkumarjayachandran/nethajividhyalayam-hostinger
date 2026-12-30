@@ -1,8 +1,9 @@
 import DuotoneIcon from "@/components/common/DuotoneIcon";
 import StaffBannerAccess from "@/components/common/StaffBannerAccess";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { DISPLAY_QUERY_KEY, fetchDisplayRange, fetchEventsAnnouncements } from "@/lib/celebrationDisplay";
 import { Calendar, MapPin, Clock, X, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
-import { fetchPublishedCelebrations, type CelebrationPostRecord } from "@/lib/celebrationPosts";
 import PublishedPosterImage from "@/components/celebration/PublishedPosterImage";
 import PublishedVideoPlayer from "@/components/celebration/PublishedVideoPlayer";
 
@@ -22,21 +23,13 @@ const events = [
 
 const Events = () => {
   const [selectedEvent, setSelectedEvent] = useState<number | null>(null);
-  const [studioPosts, setStudioPosts] = useState<CelebrationPostRecord[]>([]);
-
-  useEffect(() => {
-    let active = true;
-    fetchPublishedCelebrations({ eventsOnly: true })
-      .then((rows) => {
-        if (active) setStudioPosts(rows);
-      })
-      .catch(() => {
-        // Keep static events visible even if live announcements fail to load
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+  const displayQuery = useQuery({ queryKey: DISPLAY_QUERY_KEY, queryFn: fetchDisplayRange });
+  const postsQuery = useQuery({
+    queryKey: ['events-announcements', displayQuery.data],
+    queryFn: () => fetchEventsAnnouncements(displayQuery.data!),
+    enabled: !!displayQuery.data,
+  });
+  const studioPosts = postsQuery.data ?? [];
 
   const openEvent = (index: number) => setSelectedEvent(index);
   const closeEvent = () => setSelectedEvent(null);
@@ -55,6 +48,8 @@ const Events = () => {
 
       <section className="section-padding bg-background">
         <div className="container-custom">
+          {(displayQuery.isLoading || postsQuery.isLoading) && <p role="status" className="mb-4 text-sm text-muted-foreground">Loading latest announcements…</p>}
+          {(displayQuery.isError || postsQuery.isError) && <p role="alert" className="mb-4 text-sm text-destructive">Announcements could not load. <button className="underline" onClick={() => void (displayQuery.isError ? displayQuery.refetch() : postsQuery.refetch())}>Retry announcements</button></p>}
           {studioPosts.length > 0 && (
             <div className="mb-12 space-y-5">
               <h2 className="font-serif text-3xl font-bold text-primary">Latest Celebration Announcements</h2>

@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import EventVideoPanel from "@/components/celebration/EventVideoPanel";
+import EventsDisplaySelect from "@/components/celebration/EventsDisplaySelect";
 import { toast } from "@/hooks/use-toast";
 import { useArtworkPreference } from "@/hooks/useArtworkPreference";
 import CelebrationBannerPreview from "@/components/celebration/CelebrationBannerPreview";
@@ -478,7 +479,8 @@ const CelebrationStudio = () => {
         <div className="container-custom space-y-8">
           {!studioAccess.isStaff ? <StudioStaffGate checking={studioAccess.checking} signedIn={!!studioAccess.user} error={studioAccess.error} /> : <>
           <Tabs value={mediaTab} onValueChange={setMediaTab}>
-            <TabsList className="mb-6 h-auto gap-2 rounded-2xl border border-border/60 bg-card p-1.5 shadow-md">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <TabsList className="h-auto gap-2 rounded-2xl border border-border/60 bg-card p-1.5 shadow-md">
               <TabsTrigger
                 value="photo"
                 className="gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-muted-foreground transition-all hover:text-foreground data-[state=active]:bg-gradient-to-r data-[state=active]:from-orange-500 data-[state=active]:via-pink-500 data-[state=active]:to-fuchsia-600 data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-pink-500/30"
@@ -494,6 +496,8 @@ const CelebrationStudio = () => {
                 Event Video Reel
               </TabsTrigger>
             </TabsList>
+            <EventsDisplaySelect />
+            </div>
             <TabsContent value="video" forceMount className="data-[state=inactive]:hidden">
               <EventVideoPanel active={mediaTab === 'video'} studioPhoto={draft.backgroundImageUrl} />
             </TabsContent>

@@ -275,6 +275,22 @@ export type Database = {
           },
         ]
       }
+      celebration_display_settings: {
+        Row: {
+          display_range: string
+          id: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          display_range?: string
+          id?: boolean
+        }
+        Update: {
+          display_range?: string
+          id?: boolean
+        }
+        Relationships: []
+      }
       celebration_posts: {
         Row: {
           banner_path: string | null
