@@ -618,3 +618,7 @@
 # Bing button opening fix
 - [x] Open Bing directly through a new-tab link, independent of clipboard copying; preserve prompt guidance and work-in-progress locks.
 - [x] All 12 artwork tests pass; signed-in desktop/tablet/phone checks confirm actual new-tab opening, blocked-copy recovery and successful clipboard copy. Bing destination content was intercepted; no image generated or social post sent. Compilation is clean; live release remains unverified.
+
+# External artwork selector
+- [x] Add a compact icon dropdown for all seven suggested image tools, with recommended choices first and safe direct opening.
+- [x] All 19 artwork tests pass; desktop, tablet and phone checks confirm all seven selections, unchanged prompt, secure new tabs and clipboard recovery. Destination content was intercepted; no images or social posts sent. Compilation clean; live release unverified.

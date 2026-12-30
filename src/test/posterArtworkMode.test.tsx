@@ -4,6 +4,38 @@ import PosterArtworkPanel from '@/components/celebration/PosterArtworkPanel';
 const invoke = vi.hoisted(() => vi.fn());
 vi.mock('@/integrations/supabase/client', () => ({supabase: {functions: {invoke}}}));
 describe('Artwork mode choices', () => {
+  it.each([
+    ['Gemini', 'https://gemini.google.com/'],
+    ['Bing', 'https://www.bing.com/images/create/ai-image-generator?FORM=IRPGEN'],
+    ['ChatGPT', 'https://chatgpt.com/'],
+    ['Leonardo AI', 'https://leonardo.ai/'],
+    ['Ideogram', 'https://ideogram.ai/'],
+    ['Microsoft Designer', 'https://designer.microsoft.com/'],
+    ['Canva', 'https://www.canva.com/'],
+  ])('selects %s without generating and copies the unchanged prompt on explicit opening', async (name, url) => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {configurable:true,value:{writeText}});
+    Element.prototype.scrollIntoView = vi.fn();
+    const onImage = vi.fn();
+    const onPrompt = vi.fn();
+    render(<PosterArtworkPanel title="Republic Day" aiPrompt="Indian children celebrating Republic Day" formatId="square" artworkMode="ai" onArtworkModeChange={vi.fn()} onPromptChange={onPrompt} onImageChange={onImage} />);
+    fireEvent.keyDown(screen.getByRole('combobox', {name:'External image tool'}), {key:'ArrowDown'});
+    const options = await screen.findAllByRole('option');
+    expect(options.map(option => option.textContent)).toEqual(['Gemini','Bing','ChatGPT','Leonardo AI','Ideogram','Microsoft Designer','Canva']);
+    fireEvent.click(screen.getByRole('option', {name}));
+    expect(writeText).not.toHaveBeenCalled();
+    expect(invoke).not.toHaveBeenCalled();
+    const link = screen.getByRole('link', {name:`Copy Prompt & Open ${name}`});
+    expect(link).toHaveAttribute('href', url);
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(fireEvent.click(link)).toBe(true);
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(`Paste it in ${name}`));
+    expect(writeText).toHaveBeenCalledWith('Indian children celebrating Republic Day');
+    expect(onImage).not.toHaveBeenCalled();
+    expect(onPrompt).not.toHaveBeenCalled();
+    expect(invoke).not.toHaveBeenCalled();
+  });
   it('copies the prompt and opens Bing without AI generation or changing artwork', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', {configurable:true,value:{writeText}});

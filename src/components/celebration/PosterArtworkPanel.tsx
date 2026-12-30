@@ -1,12 +1,13 @@
 import { GuidanceButton } from "@/components/ui/guidance-button";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { FunctionsHttpError } from "@supabase/supabase-js";
-import { ChevronLeft, ChevronRight, Copy, FolderOpen, ImagePlus, Loader2, Palette, Sparkles, Star, Trash2, X } from "lucide-react";
+import { Bot, ChevronLeft, ChevronRight, Copy, FolderOpen, ImagePlus, Loader2, Paintbrush, Palette, Search, Shapes, Sparkles, Star, Trash2, Type, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/hooks/use-toast";
 import CampusPhotoQueue from "./CampusPhotoQueue";
 import type { BannerFormatId, PosterLayoutId } from "@/lib/celebrationPresets";
@@ -40,6 +41,16 @@ interface PosterArtworkPanelProps {
 }
 
 const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
+// Recommended general-purpose choices first; no prompt is sent by selecting a tool.
+const EXTERNAL_ARTWORK_TOOLS = [
+  { id: "gemini", name: "Gemini", url: "https://gemini.google.com/", Icon: Sparkles, tone: "video" },
+  { id: "bing", name: "Bing", url: "https://www.bing.com/images/create/ai-image-generator?FORM=IRPGEN", Icon: Search, tone: "publish" },
+  { id: "chatgpt", name: "ChatGPT", url: "https://chatgpt.com/", Icon: Bot, tone: "publish" },
+  { id: "leonardo", name: "Leonardo AI", url: "https://leonardo.ai/", Icon: Paintbrush, tone: "photo" },
+  { id: "ideogram", name: "Ideogram", url: "https://ideogram.ai/", Icon: Type, tone: "warm" },
+  { id: "designer", name: "Microsoft Designer", url: "https://designer.microsoft.com/", Icon: Shapes, tone: "photo" },
+  { id: "canva", name: "Canva", url: "https://www.canva.com/", Icon: Palette, tone: "video" },
+] as const;
 
 const PosterArtworkPanel = ({
   title,
@@ -73,18 +84,20 @@ const PosterArtworkPanel = ({
   const aiEntryStartedRef = useRef(false);
   const generatingRef = useRef(false);
   const [copyingPrompt, setCopyingPrompt] = useState(false);
+  const [externalToolId, setExternalToolId] = useState<string>("bing");
+  const externalTool = EXTERNAL_ARTWORK_TOOLS.find((tool) => tool.id === externalToolId) ?? EXTERNAL_ARTWORK_TOOLS[1];
 
-  const handleOpenBing = async () => {
+  const handleOpenExternalTool = async () => {
     if (copyingPrompt || generating) return;
     const prompt = aiPrompt.trim();
     if (!prompt) return;
-    // The link opens Bing directly; clipboard success must never gate navigation.
+    // The link opens directly; clipboard success must never gate navigation.
     setCopyingPrompt(true);
     try {
       await navigator.clipboard.writeText(prompt);
-      setStatusMessage("Prompt copied. Paste it in Bing, generate and download your image, then use Upload Campus Photo here. This button uses 0 Lovable AI credits; Bing may have its own limits.");
+      setStatusMessage(`Prompt copied. Paste it in ${externalTool.name}, generate and download your image, then use Upload Campus Photo here. This button uses 0 Lovable AI credits; ${externalTool.name} may have its own limits or charges.`);
     } catch {
-      setStatusMessage("Bing opens separately. Automatic copying was blocked: select and copy the prompt here, then paste it in Bing. If no tab appeared, allow new tabs or pop-ups for this site and try again.");
+      setStatusMessage(`${externalTool.name} opens separately. Automatic copying was blocked: select and copy the prompt here, then paste it in ${externalTool.name}. If no tab appeared, allow new tabs or pop-ups for this site and try again.`);
     } finally {
       setCopyingPrompt(false);
     }
@@ -350,15 +363,30 @@ const PosterArtworkPanel = ({
           {generating ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : <Sparkles className="w-4 h-4 mr-1.5" />}
           {generating ? "Generating AI Photo..." : backgroundImageUrl ? "Regenerate AI Photo" : "Generate AI Photo"}
         </Button>}
-        {artworkMode === "ai" && (generating || copyingPrompt ? <Button type="button" size="sm" variant="secondary" className="shadow-sm" disabled>
+        {artworkMode === "ai" && <div className="flex max-w-full flex-wrap items-center gap-1.5 rounded-lg border border-primary/20 bg-background p-1 shadow-sm">
+          <Select value={externalToolId} onValueChange={setExternalToolId} disabled={generating || copyingPrompt}>
+            <SelectTrigger aria-label="External image tool" className="h-8 w-[165px] border-0 bg-muted/40 px-2 text-xs font-semibold">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent className="celebration-workspace">
+              {EXTERNAL_ARTWORK_TOOLS.map(({ id, name, Icon, tone }) => <SelectItem key={id} value={id} className="text-xs">
+                <span className="inline-flex items-center gap-2">
+                  <Icon aria-hidden="true" className="h-4 w-4 shrink-0 drop-shadow-sm" style={{ color: `hsl(var(--studio-${tone}))` }} />
+                  {name}
+                </span>
+              </SelectItem>)}
+            </SelectContent>
+          </Select>
+          {generating || copyingPrompt ? <Button type="button" size="sm" variant="secondary" className="h-8 px-2 text-xs shadow-sm" disabled>
           <Copy className="w-3.5 h-3.5 mr-1.5" />
-          {copyingPrompt ? "Copying Prompt..." : "Copy Prompt & Open Bing"}
-        </Button> : <GuidanceButton asChild size="sm" variant="secondary" className="shadow-sm" blockedReason={!aiPrompt.trim() ? "Enter a poster prompt before opening Bing." : null} focusSelector="#cel-ai-prompt" onClick={() => void handleOpenBing()} title="Opens Bing directly and tries to copy your prompt. Paste it yourself in Bing; no automatic generation or image import.">
-          <a href="https://www.bing.com/images/create/ai-image-generator?FORM=IRPGEN" target="_blank" rel="noopener noreferrer">
+          {copyingPrompt ? "Copying Prompt..." : "Copy Prompt & Open"}
+        </Button> : <GuidanceButton asChild size="sm" variant="secondary" className="h-8 px-2 text-xs shadow-sm" blockedReason={!aiPrompt.trim() ? `Enter a poster prompt before opening ${externalTool.name}.` : null} focusSelector="#cel-ai-prompt" onClick={() => void handleOpenExternalTool()} title={`Opens ${externalTool.name} directly and tries to copy your prompt. Paste it yourself; no automatic generation or image import.`}>
+          <a href={externalTool.url} aria-label={`Copy Prompt & Open ${externalTool.name}`} target="_blank" rel="noopener noreferrer">
             <Copy className="w-3.5 h-3.5 mr-1.5" />
-            Copy Prompt &amp; Open Bing
+            Copy Prompt &amp; Open
           </a>
-        </GuidanceButton>)}
+        </GuidanceButton>}
+        </div>}
 
         {artworkMode === "upload" && <Button
           type="button"
