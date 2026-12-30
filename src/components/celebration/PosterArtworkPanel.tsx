@@ -90,8 +90,8 @@ const PosterArtworkPanel = ({
   const [toolMenuOpen, setToolMenuOpen] = useState(false);
   const [promptGuidance, setPromptGuidance] = useState("");
   const [externalToolId, setExternalToolId] = useState<string>(DEFAULT_EXTERNAL_TOOL_ID);
-  const [includeUniform, setIncludeUniform] = useState(false);
-  const [includeFooter, setIncludeFooter] = useState(false);
+  const [includeUniform, setIncludeUniform] = useState(true);
+  const [includeFooter, setIncludeFooter] = useState(true);
   const [manualCopyPrompt, setManualCopyPrompt] = useState("");
   const selectedTool = EXTERNAL_ARTWORK_TOOLS.find((tool) => tool.id === externalToolId) ?? EXTERNAL_ARTWORK_TOOLS[0];
 

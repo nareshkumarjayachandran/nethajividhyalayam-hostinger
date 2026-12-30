@@ -28,3 +28,8 @@ export function buildExternalArtworkPrompt(scene: string, options: ExternalArtwo
   return [scene.trim(), options.uniform && schoolUniformPrompt(now), options.footer && SCHOOL_FOOTER_PROMPT,
     (options.uniform || options.footer) && QUALITY_PROMPT].filter(Boolean).join("\n\n");
 }
+
+export function buildExternalVideoPrompt(scene: string, options: ExternalArtworkBranding, now = new Date()): string {
+  if (!scene.trim()) return "";
+  return `${buildExternalArtworkPrompt(scene, options, now).replace(/poster width/g, "video frame width").replace(/poster height/g, "video frame height")}\n\nVIDEO DIRECTION: Create a short cinematic school-event clip with smooth natural motion, stable faces and anatomy, realistic lighting and gentle camera movement. Preserve natural proportions; do not crop people. Keep any included uniform consistent throughout the clip. ${options.footer ? "Keep the requested footer stable and readable throughout, without flickering or moving contact text. " : ""}Use original or licensed sound only. Export as MP4. This is illustrative AI artwork, not footage of an actual school event.`;
+}

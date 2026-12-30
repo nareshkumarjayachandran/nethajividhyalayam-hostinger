@@ -634,3 +634,8 @@
 # Hidden external prompt branding
 - [x] Add compact Uniform code and Footer contact dropdown checkboxes; copy checked rules without expanding the scene prompt.
 - [x] All 29 focused tests and signed-in desktop/tablet/phone dropdown checks pass; actual Bing page opens securely, checked instructions copy and unchecked sections are excluded. Compilation clean. No generation or publication sent; existing YouTube status 502 and Bing page script errors remain outside this change. Live release unverified.
+
+# Default branding and external AI video tools
+- [x] Enable Uniform code and Footer contact by default in poster prompts.
+- [x] Add compact video prompt tools with Google Flow default and independent hidden branding options.
+- [x] 43 focused tests passed; signed-in desktop/tablet/phone checks confirm defaults, ordered menu, seven secure new tabs, hidden copying and recovery. External destination content simulated; no media generated or published. Compilation clean; existing YouTube status 502 remains unrelated. Live release unverified.

@@ -22,8 +22,8 @@ describe('Artwork mode choices', () => {
     const onPrompt = vi.fn();
     render(<PosterArtworkPanel title="School Day" aiPrompt="Children learning" formatId="square" artworkMode="ai" onArtworkModeChange={vi.fn()} onPromptChange={onPrompt} onImageChange={vi.fn()} />);
     fireEvent(trigger(), new MouseEvent('pointerdown', { button: 0, bubbles: true, cancelable: true }));
-    if (uniform) fireEvent.click(await screen.findByRole('menuitemcheckbox', { name: 'Uniform code' }));
-    if (footer) fireEvent.click(await screen.findByRole('menuitemcheckbox', { name: 'Footer contact' }));
+    if (!uniform) fireEvent.click(await screen.findByRole('menuitemcheckbox', { name: 'Uniform code' }));
+    if (!footer) fireEvent.click(await screen.findByRole('menuitemcheckbox', { name: 'Footer contact' }));
     expect(writeText).not.toHaveBeenCalled();
     expect(document.getElementById('cel-ai-prompt')).toHaveValue('Children learning');
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Copy Prompt & Open Bing' }));
@@ -53,7 +53,9 @@ describe('Artwork mode choices', () => {
     expect(invoke).not.toHaveBeenCalled();
     expect(fireEvent.click(item)).toBe(true);
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(`Paste it in ${name}`));
-    expect(writeText).toHaveBeenCalledWith('Indian children celebrating Republic Day');
+    expect(writeText.mock.calls[0][0]).toContain('Indian children celebrating Republic Day');
+    expect(writeText.mock.calls[0][0]).toContain('SCHOOL UNIFORM CODE');
+    expect(writeText.mock.calls[0][0]).toContain('MANDATORY SCHOOL FOOTER');
     expect(onImage).not.toHaveBeenCalled();
     expect(onPrompt).not.toHaveBeenCalled();
     expect(invoke).not.toHaveBeenCalled();

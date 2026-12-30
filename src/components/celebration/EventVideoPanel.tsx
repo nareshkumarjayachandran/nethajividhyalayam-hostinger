@@ -15,6 +15,7 @@ import { DEFAULT_TITLE_SECONDS, type TitleTiming, REEL_LABELS, type ReelQuality,
 import { DEFAULT_REEL_AUDIO } from '@/lib/reelAudio';
 import ReelAudioPanel from './ReelAudioPanel';
 import StudioSection from './StudioSection';
+import ExternalVideoPrompt from './ExternalVideoPrompt';
 
 type SelectedReel = { url: string; name: string; size: number; duration: number; file: File };
 
@@ -109,6 +110,7 @@ export default function EventVideoPanel({ active, studioPhoto }: { active: boole
         <div className="space-y-2"><Label htmlFor="reel-date">Event Date</Label><Input id="reel-date" type="date" value={date} onChange={event => setDate(event.target.value)} /></div>
         <Label className="flex items-center gap-2 sm:col-span-2"><Checkbox checked={alreadyBranded} onCheckedChange={value => { setAlreadyBranded(value === true); setFinished(null); }} />MP4 already includes the school logo and title</Label>
       </fieldset>
+      <ExternalVideoPrompt disabled={publishing || composing || branding || checking} />
       <StudioSection title="Label, Timing & Video Quality" icon={SlidersHorizontal} tone="video">
       <fieldset disabled={publishing || composing || branding} className="space-y-2">
         <legend className="text-sm font-medium mb-2">Animated Occasion Label</legend>
