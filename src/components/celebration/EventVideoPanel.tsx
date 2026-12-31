@@ -16,6 +16,7 @@ import { DEFAULT_REEL_AUDIO } from '@/lib/reelAudio';
 import ReelAudioPanel from './ReelAudioPanel';
 import StudioSection from './StudioSection';
 import ExternalVideoPrompt from './ExternalVideoPrompt';
+import { DEFAULT_REEL_EFFECTS } from '@/lib/reelEffects';
 
 type SelectedReel = { url: string; name: string; size: number; duration: number; file: File };
 
@@ -40,9 +41,10 @@ export default function EventVideoPanel({ active, studioPhoto }: { active: boole
   const [labelStyle, setLabelStyle] = useState<ReelLabelStyle>('gold');
   const [opening, setOpening] = useState<PhotoOpening>();
   const [audioSettings, setAudioSettings] = useState(DEFAULT_REEL_AUDIO);
+  const [effects, setEffects] = useState(DEFAULT_REEL_EFFECTS);
 
   useEffect(() => () => { if (finished) URL.revokeObjectURL(finished.url); }, [finished]);
-  useEffect(() => { setFinished(null); }, [reel, title, date, labelStyle, titleDuration, titleTiming, titleDelay, opening, quality, audioSettings]);
+  useEffect(() => { setFinished(null); }, [reel, title, date, labelStyle, titleDuration, titleTiming, titleDelay, opening, quality, audioSettings, effects]);
   const output = finished ?? reel;
   const ready = Boolean(output && (finished || alreadyBranded) && !validateReelFile(output.file) && !validateReelDuration(output.duration));
 
@@ -165,7 +167,7 @@ export default function EventVideoPanel({ active, studioPhoto }: { active: boole
       <ExternalVideoPrompt context={{ title, date, source: reel ? { name: reel.name, duration: reel.duration } : undefined }} disabled={publishing || composing || branding || checking} />
       {!ready && videoPreview}
       {reel && <div hidden={Boolean(finished)}>
-        <VideoBrander audioSettings={audioSettings} quality={quality} titleDuration={titleDuration} titleTiming={titleTiming} titleDelay={titleDelay} key={reel.url} source={reel} opening={opening} active={active && !finished} title={title} date={date} style={labelStyle} disabled={publishing || composing || checking} onBusyChange={setBranding} onBranded={(file, duration) => {
+        <VideoBrander effects={effects} onEffectsChange={setEffects} audioSettings={audioSettings} quality={quality} titleDuration={titleDuration} titleTiming={titleTiming} titleDelay={titleDelay} key={reel.url} source={reel} opening={opening} active={active && !finished} title={title} date={date} style={labelStyle} disabled={publishing || composing || checking} onBusyChange={setBranding} onBranded={(file, duration) => {
           setError(''); setFinished({ url: URL.createObjectURL(file), name: file.name, size: file.size, duration, file });
         }} />
       </div>}

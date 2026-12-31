@@ -12,25 +12,35 @@ const opening = { images: [document.createElement('img')], duration: 10, format:
 describe('linked photo opening', () => {
   it('automatically enables selected photos and includes them within the 90-second cut', async () => {
     render(<VideoBrander {...props} opening={opening} />);
-    await waitFor(() => expect(screen.getByRole('checkbox')).toBeChecked());
+    await waitFor(() => expect(screen.getByRole('checkbox', { name: 'Add photo animation before event video' })).toBeChecked());
     expect(screen.getByLabelText('End time (seconds)')).toHaveValue(80);
     expect(screen.getByRole('status')).toHaveTextContent('Total: 90.0 s');
   });
   it('keeps a manual opt-out when photo settings change, and re-links after clearing and selecting photos', async () => {
     const view = render(<VideoBrander {...props} opening={opening} />);
-    await waitFor(() => expect(screen.getByRole('checkbox')).toBeChecked());
-    fireEvent.click(screen.getByRole('checkbox'));
+    await waitFor(() => expect(screen.getByRole('checkbox', { name: 'Add photo animation before event video' })).toBeChecked());
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Add photo animation before event video' }));
     view.rerender(<VideoBrander {...props} opening={{ ...opening, duration: 15 }} />);
-    expect(screen.getByRole('checkbox')).not.toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Add photo animation before event video' })).not.toBeChecked();
     view.rerender(<VideoBrander {...props} />);
-    expect(screen.getByRole('checkbox')).toBeDisabled();
+    expect(screen.getByRole('checkbox', { name: 'Add photo animation before event video' })).toBeDisabled();
     view.rerender(<VideoBrander {...props} opening={opening} />);
-    await waitFor(() => expect(screen.getByRole('checkbox')).toBeChecked());
+    await waitFor(() => expect(screen.getByRole('checkbox', { name: 'Add photo animation before event video' })).toBeChecked());
   });
   it('adjusts the event cut if the linked photo duration increases', async () => {
     const view = render(<VideoBrander {...props} opening={opening} />);
     view.rerender(<VideoBrander {...props} opening={{ ...opening, duration: 15 }} />);
     await waitFor(() => expect(screen.getByLabelText('End time (seconds)')).toHaveValue(75));
     expect(screen.getByRole('status')).toHaveTextContent('Total: 90.0 s');
+  });
+  it('changes only selected effects without baking or changing the source', () => {
+    const onEffectsChange = vi.fn();
+    render(<VideoBrander {...props} onEffectsChange={onEffectsChange} />);
+    fireEvent.change(screen.getByLabelText('Animated Stickers'), { target: { value: 'sports' } });
+    expect(onEffectsChange).toHaveBeenCalledWith({ vibrant: true, stickers: 'sports', side: 'right' });
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Vibrant 3D logo-title branding' }));
+    expect(onEffectsChange).toHaveBeenLastCalledWith({ vibrant: false, stickers: 'none', side: 'right' });
+    expect(props.onBranded).not.toHaveBeenCalled();
+    expect(props.source.duration).toBe(300);
   });
 });

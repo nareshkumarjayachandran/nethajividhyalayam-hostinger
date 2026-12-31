@@ -21,7 +21,7 @@ export function getReelExportSize(format?: ReelFormatId, quality: ReelQuality = 
 }
 export type ReelFormatId = typeof REEL_FORMATS[number]['id'];
 export const getReelFormat = (id?: ReelFormatId) => REEL_FORMATS.find(f => f.id === id) ?? REEL_FORMATS[0];
-export type ReelSettings = { title: string; date: string; style: ReelLabelStyle; duration: number; motion: number; format?: ReelFormatId; titleDuration?: number; titleTiming?: TitleTiming; titleDelay?: number; quality?: ReelQuality };
+export type ReelSettings = { title: string; date: string; style: ReelLabelStyle; duration: number; motion: number; format?: ReelFormatId; titleDuration?: number; titleTiming?: TitleTiming; titleDelay?: number; quality?: ReelQuality; vibrant?: boolean };
 export const REEL_WIDTH = 1080;
 export const REEL_HEIGHT = 1920;
 export const MAX_REEL_PHOTOS = 12;
@@ -90,10 +90,10 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, width: number): strin
 }
 /** Shared animated label drawing for preview and baked photo reels. Coordinates use a 1080×1920 safe area. */
 const labelLayers = new WeakMap<CanvasRenderingContext2D, { key: string; layer: HTMLCanvasElement }>();
-export function drawReelLabel(ctx: CanvasRenderingContext2D, settings: Pick<ReelSettings, 'title' | 'date' | 'style'>, time: number, duration: number, width = REEL_WIDTH, height = REEL_HEIGHT) {
+export function drawReelLabel(ctx: CanvasRenderingContext2D, settings: Pick<ReelSettings, 'title' | 'date' | 'style' | 'vibrant'>, time: number, duration: number, width = REEL_WIDTH, height = REEL_HEIGHT) {
   const alpha = labelEnvelope(time, duration);
   if (alpha <= 0 || !settings.title.trim()) return;
-  const key = JSON.stringify([settings.title, settings.date, settings.style, width, height]);
+  const key = JSON.stringify([settings.title, settings.date, settings.style, settings.vibrant, width, height]);
   let cached = labelLayers.get(ctx);
   if (!cached || cached.key !== key) {
     const layer = document.createElement('canvas'); layer.width = width; layer.height = height;
@@ -108,7 +108,7 @@ export function drawReelLabel(ctx: CanvasRenderingContext2D, settings: Pick<Reel
   ctx.save(); ctx.globalAlpha *= alpha;
   ctx.drawImage(cached.layer, 0, (1 - alpha) * 70 * scale); ctx.restore();
 }
-function drawLabelArtwork(ctx: CanvasRenderingContext2D, settings: Pick<ReelSettings, 'title' | 'date' | 'style'>, time: number, duration: number) {
+function drawLabelArtwork(ctx: CanvasRenderingContext2D, settings: Pick<ReelSettings, 'title' | 'date' | 'style' | 'vibrant'>, time: number, duration: number) {
   if (!settings.title.trim()) return;
   const alpha = labelEnvelope(time, duration);
   ctx.save(); ctx.globalAlpha = alpha;
@@ -124,12 +124,18 @@ function drawLabelArtwork(ctx: CanvasRenderingContext2D, settings: Pick<ReelSett
   const y = 1530 - height;
   ctx.shadowColor = '#00000088'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 12;
   const gradient = ctx.createLinearGradient(90, y, 990, y + height);
-  gradient.addColorStop(0, palette[0]); gradient.addColorStop(.5, settings.style === 'gold' ? '#8c5916' : palette[0]); gradient.addColorStop(1, '#131627');
+  gradient.addColorStop(0, settings.vibrant ? '#4D1885' : palette[0]); gradient.addColorStop(.5, settings.vibrant ? '#08705B' : settings.style === 'gold' ? '#8c5916' : palette[0]); gradient.addColorStop(1, '#131627');
   ctx.fillStyle = gradient; ctx.beginPath(); ctx.roundRect(90, y, 900, height, settings.style === 'editorial' ? 6 : 28); ctx.fill();
   ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; ctx.strokeStyle = palette[1]; ctx.lineWidth = 4; ctx.stroke();
   ctx.fillStyle = palette[1]; ctx.fillRect(110, y + 18, 860 * Math.min(1, time / 1.2), 3);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = palette[2];
   lines.forEach((line, i) => {
+    if (settings.vibrant) {
+      const textY = y + 40 + size / 2 + i * size * 1.2; const metal = ctx.createLinearGradient(0, textY - size / 2, 0, textY + size / 2);
+      metal.addColorStop(0, '#FFFBE0'); metal.addColorStop(.45, '#FFE18A'); metal.addColorStop(1, '#ED9E35');
+      ctx.fillStyle = '#59205C'; for (let depth = 5; depth > 0; depth--) ctx.fillText(line, 540 + depth, textY + depth);
+      ctx.strokeStyle = '#25133D'; ctx.lineWidth = 2; ctx.strokeText(line, 540, textY); ctx.fillStyle = metal;
+    }
     if (settings.style === 'broadcast') { ctx.shadowColor = '#000'; ctx.shadowOffsetY = 4; ctx.shadowBlur = 2; }
     ctx.fillText(line, 540, y + 40 + size / 2 + i * size * 1.2); ctx.shadowOffsetY = 0; ctx.shadowBlur = 0;
   });
@@ -167,7 +173,7 @@ export const SCHOOL_NAME_SECONDS = 5;
 /** Seconds every animated occasion label stays on screen before fading away. */
 export const OCCASION_LABEL_SECONDS = 5;
 /** Large vibrant gray 3D school name beside the crest, shown for the first five seconds only. */
-export function drawReelSchoolName(ctx: CanvasRenderingContext2D, time: number, width: number, height: number, x: number, top: number, logoSize: number) {
+export function drawReelSchoolName(ctx: CanvasRenderingContext2D, time: number, width: number, height: number, x: number, top: number, logoSize: number, vibrant = false) {
   const alpha = time < SCHOOL_NAME_SECONDS - .6 ? 1 : Math.max(0, (SCHOOL_NAME_SECONDS - time) / .6);
   if (alpha <= 0) return;
   const maxW = width - x - Math.min(width, height) * .04;
@@ -175,9 +181,9 @@ export function drawReelSchoolName(ctx: CanvasRenderingContext2D, time: number, 
   const fit = (text: string, weight: string, ideal: number) => { let size = ideal; ctx.font = `${weight} ${size}px Arial Black, Arial, sans-serif`; const w = ctx.measureText(text).width; if (w > maxW) { size = Math.max(10, size * maxW / w); ctx.font = `${weight} ${size}px Arial Black, Arial, sans-serif`; } return size; };
   const paint = (text: string, size: number, y: number) => {
     const g = ctx.createLinearGradient(0, y - size, 0, y);
-    g.addColorStop(0, '#FFFFFF'); g.addColorStop(.45, '#D2D8DE'); g.addColorStop(1, '#6E767F');
+    g.addColorStop(0, vibrant ? '#FFFAD8' : '#FFFFFF'); g.addColorStop(.45, vibrant ? '#FFD56B' : '#D2D8DE'); g.addColorStop(1, vibrant ? '#EB8728' : '#6E767F');
     ctx.shadowColor = '#000000aa'; ctx.shadowBlur = size * .18; ctx.shadowOffsetY = size * .08;
-    ctx.strokeStyle = '#1B1F23'; ctx.lineWidth = Math.max(2, size * .16); ctx.strokeText(text, x, y);
+    ctx.strokeStyle = vibrant ? '#48256D' : '#1B1F23'; ctx.lineWidth = Math.max(2, size * .16); ctx.strokeText(text, x, y);
     ctx.shadowColor = 'transparent'; ctx.fillStyle = g; ctx.fillText(text, x, y);
   };
   const s1 = fit(SCHOOL_BRAND.name, '900', logoSize * .42);
@@ -187,11 +193,11 @@ export function drawReelSchoolName(ctx: CanvasRenderingContext2D, time: number, 
   paint('NURSERY AND PRIMARY SCHOOL', s2, y1 + s2 * 1.35);
   ctx.restore();
 }
-export function drawReelContacts(ctx: CanvasRenderingContext2D, width: number, height: number) {
+export function drawReelContacts(ctx: CanvasRenderingContext2D, width: number, height: number, vibrant = false) {
   ctx.save();
-  ctx.shadowColor = '#1B1F23'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
+  ctx.shadowColor = vibrant ? '#48256D' : '#1B1F23'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
   // Vibrant gray 3D contacts, kept inside the side margins and clear of the bottom edge.
-  draw3DContactStrip(ctx, width / 2, height * .93, width * .86, Math.min(width, height) * .03, '#E4E9EE');
+  draw3DContactStrip(ctx, width / 2, height * .93, width * .86, Math.min(width, height) * .03, vibrant ? '#FFE5A0' : '#E4E9EE');
   ctx.restore();
 }
 export function drawPhotoReel(ctx: CanvasRenderingContext2D, images: HTMLImageElement[], logo: HTMLImageElement, settings: ReelSettings, time: number, frameWidth?: number, frameHeight?: number, brandingDuration = settings.duration) {
@@ -212,21 +218,21 @@ export function drawPhotoReel(ctx: CanvasRenderingContext2D, images: HTMLImageEl
   drawPhoto(position.index, position.progress, fade);
   drawReelBranding(ctx, logo, settings, time, brandingDuration, width, height);
 }
-const brandingLayers = new WeakMap<CanvasRenderingContext2D, { layer: HTMLCanvasElement; width: number; height: number; logo: HTMLImageElement; name: HTMLCanvasElement }>();
+const brandingLayers = new WeakMap<CanvasRenderingContext2D, { layer: HTMLCanvasElement; width: number; height: number; logo: HTMLImageElement; name: HTMLCanvasElement; vibrant?: boolean }>();
 /** Bake the school crest, name, animated label and contacts into one frame; shared by photo reels and branded uploaded videos. */
-export function drawReelBranding(ctx: CanvasRenderingContext2D, logo: HTMLImageElement, settings: Pick<ReelSettings, 'title' | 'date' | 'style' | 'titleDuration' | 'titleTiming' | 'titleDelay'>, time: number, duration: number, width: number, height: number) {
+export function drawReelBranding(ctx: CanvasRenderingContext2D, logo: HTMLImageElement, settings: Pick<ReelSettings, 'title' | 'date' | 'style' | 'titleDuration' | 'titleTiming' | 'titleDelay' | 'vibrant'>, time: number, duration: number, width: number, height: number) {
   // Cache unchanging crest and contact artwork: text shadows need not be recomputed 30 times a second.
   let cached = brandingLayers.get(ctx);
-  if (!cached || cached.width !== width || cached.height !== height || cached.logo !== logo) {
+  if (!cached || cached.width !== width || cached.height !== height || cached.logo !== logo || cached.vibrant !== settings.vibrant) {
     const layer = document.createElement('canvas'); layer.width = width; layer.height = height;
     const layerCtx = layer.getContext('2d')!;
     const scale = Math.min(width, height) / 1080;
     layerCtx.save(); layerCtx.scale(scale, scale);
     layerCtx.beginPath(); layerCtx.arc(150, 170, 76, 0, Math.PI * 2); layerCtx.clip(); layerCtx.drawImage(logo, 74, 94, 152, 152); layerCtx.restore();
-    drawReelContacts(layerCtx, width, height);
+    drawReelContacts(layerCtx, width, height, settings.vibrant);
     const name = document.createElement('canvas'); name.width = width; name.height = height;
-    drawReelSchoolName(name.getContext('2d')!, 0, width, height, 246 * scale, 94 * scale, 152 * scale);
-    cached = { layer, width, height, logo, name }; brandingLayers.set(ctx, cached);
+    drawReelSchoolName(name.getContext('2d')!, 0, width, height, 246 * scale, 94 * scale, 152 * scale, settings.vibrant);
+    cached = { layer, width, height, logo, name, vibrant: settings.vibrant }; brandingLayers.set(ctx, cached);
   }
   ctx.drawImage(cached.layer, 0, 0);
   const nameAlpha = Math.min(1, Math.max(0, (SCHOOL_NAME_SECONDS - time) / .6));

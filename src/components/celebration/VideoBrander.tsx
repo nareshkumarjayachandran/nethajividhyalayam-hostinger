@@ -11,13 +11,14 @@ import { type PhotoOpening } from './PhotoReelCreator';
 import { Label } from '@/components/ui/label';
 
 import { createReelAudioMix, DEFAULT_REEL_AUDIO, type ReelAudioMix, type ReelAudioSettings } from '@/lib/reelAudio';
+import { bakedVideoBitrate, DEFAULT_REEL_EFFECTS, drawReelStickers, STICKER_THEMES, type ReelEffects } from '@/lib/reelEffects';
 
 export const MAX_BRANDED_SECONDS = MAX_FINISHED_SECONDS;
 
-type Props = { audioSettings?: ReelAudioSettings; quality?: ReelQuality; titleDuration?: number; titleDelay?: number; titleTiming?: import('@/lib/reelComposer').TitleTiming; source: { url: string; duration: number }; title: string; date: string; style: ReelLabelStyle; disabled: boolean; active: boolean; opening?: PhotoOpening; onBusyChange: (busy: boolean) => void; onBranded: (file: File, duration: number) => void };
+type Props = { effects?: ReelEffects; onEffectsChange?: (effects: ReelEffects) => void; audioSettings?: ReelAudioSettings; quality?: ReelQuality; titleDuration?: number; titleDelay?: number; titleTiming?: import('@/lib/reelComposer').TitleTiming; source: { url: string; duration: number }; title: string; date: string; style: ReelLabelStyle; disabled: boolean; active: boolean; opening?: PhotoOpening; onBusyChange: (busy: boolean) => void; onBranded: (file: File, duration: number) => void };
 
 /** Burns the school crest, animated title and contacts into an uploaded video, keeping its sound and natural proportions. */
-export default function VideoBrander({ audioSettings = DEFAULT_REEL_AUDIO, quality = 'smooth', titleDuration, titleTiming, titleDelay, source, title, date, style, disabled, active, opening, onBusyChange, onBranded }: Props) {
+export default function VideoBrander({ effects = DEFAULT_REEL_EFFECTS, onEffectsChange, audioSettings = DEFAULT_REEL_AUDIO, quality = 'smooth', titleDuration, titleTiming, titleDelay, source, title, date, style, disabled, active, opening, onBusyChange, onBranded }: Props) {
   const abort = useRef<AbortController>();
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -28,6 +29,8 @@ export default function VideoBrander({ audioSettings = DEFAULT_REEL_AUDIO, quali
   const hadOpening = useRef(false);
   const previousIntro = useRef(0);
   const preview = useRef<HTMLVideoElement>(null);
+  const effectsPreview = useRef<HTMLCanvasElement>(null);
+  const [showEffects, setShowEffects] = useState(false);
   const introSeconds = useOpening && opening ? opening.duration : 0;
   const total = introSeconds + end - start;
   const cutError = validateCut(source.duration, start, end, introSeconds);
@@ -55,6 +58,30 @@ export default function VideoBrander({ audioSettings = DEFAULT_REEL_AUDIO, quali
   }, [introSeconds, source.duration, start]);
   useEffect(() => { onBusyChange(busy); }, [busy, onBusyChange]);
   useEffect(() => () => { abort.current?.abort(); onBusyChange(false); }, [onBusyChange]);
+  useEffect(() => {
+    if (!showEffects || !active || busy || !source.url) return;
+    let disposed = false; let frame = 0; let lastPaint = 0;
+    void loadReelImage(SCHOOL_BRAND.emblemPath).then(logo => {
+      if (disposed) return;
+      const paint = (now: number) => {
+        const video = preview.current, canvas = effectsPreview.current;
+        if (!video || !canvas || disposed) return;
+        if (video.readyState >= 2 && now - lastPaint >= 1000 / 24) {
+          lastPaint = now;
+          const size = brandedVideoSize(video.videoWidth, video.videoHeight, 640);
+          if (canvas.width !== size.width || canvas.height !== size.height) { canvas.width = size.width; canvas.height = size.height; }
+          const ctx = canvas.getContext('2d')!;
+          ctx.drawImage(video, 0, 0, size.width, size.height);
+          const time = introSeconds + Math.max(0, video.currentTime - start);
+          drawReelBranding(ctx, logo, { title, date, style, titleDuration, titleTiming, titleDelay, vibrant: effects.vibrant }, time, total, size.width, size.height);
+          drawReelStickers(ctx, effects, title, time, total, size.width, size.height);
+        }
+        frame = requestAnimationFrame(paint);
+      };
+      frame = requestAnimationFrame(paint);
+    }).catch(() => { if (!disposed) setError('The school logo could not load for the effects preview. Try again.'); });
+    return () => { disposed = true; cancelAnimationFrame(frame); };
+  }, [showEffects, active, busy, source.url, title, date, style, titleDuration, titleTiming, titleDelay, effects, introSeconds, start, total]);
 
   const cancel = () => { abort.current?.abort(); setBusy(false); setProgress(0); setError('Branding cancelled. Nothing was saved.'); };
 
@@ -84,7 +111,7 @@ export default function VideoBrander({ audioSettings = DEFAULT_REEL_AUDIO, quali
       const ctx = canvas.getContext('2d')!;
       mix = await createReelAudioMix(audioSettings, signal, video);
       const duration = total;
-      const settings = { quality, titleDuration, titleTiming, titleDelay, title, date, style };
+      const settings = { quality, titleDuration, titleTiming, titleDelay, title, date, style, vibrant: effects.vibrant };
       // The source stays paused (and silent) throughout the photo opening.
       const introStarted = performance.now();
       let playbackStarted = false; let playbackError: unknown;
@@ -121,7 +148,8 @@ export default function VideoBrander({ audioSettings = DEFAULT_REEL_AUDIO, quali
           ctx.drawImage(video, rect.x, rect.y, rect.width, rect.height); ctx.restore();
           drawReelBranding(ctx, logo, settings, t, duration, width, height);
         }
-      }, duration, signal, percent => { if (!signal.aborted) setProgress(Math.min(percent, 99)); }, mix.tracks, clock, 3_500_000, quality === 'smooth' ? 24 : 30);
+        drawReelStickers(ctx, effects, title, t, duration, width, height);
+      }, duration, signal, percent => { if (!signal.aborted) setProgress(Math.min(percent, 99)); }, mix.tracks, clock, bakedVideoBitrate(quality, duration), quality === 'smooth' ? 24 : 30);
       const mp4 = blob.type.startsWith('video/mp4');
       if (!mp4) throw new Error('This browser can only record WebM, which social platforms here do not accept. Use current Chrome or Edge to create a branded MP4.');
       const file = new File([blob], 'Nethaji-Vidhyalayam-Branded-Event-Reel.mp4', { type: 'video/mp4' });
@@ -146,6 +174,19 @@ export default function VideoBrander({ audioSettings = DEFAULT_REEL_AUDIO, quali
     <p className="text-sm font-medium">3. Trim, Combine & Bake</p>
     <fieldset disabled={disabled || busy} className="space-y-3">
       <h3 className="text-sm font-semibold">Trim &amp; Photo Opening</h3>
+      <details className="rounded-lg border border-primary/20 bg-background p-2">
+        <summary className="cursor-pointer text-sm font-semibold text-primary">3D Colours &amp; Animated Stickers</summary>
+        <div className="space-y-2 pt-2">
+          <Label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={effects.vibrant} onChange={e => onEffectsChange?.({ ...effects, vibrant: e.target.checked })} />Vibrant 3D logo-title branding</Label>
+          <div className="grid grid-cols-2 gap-2">
+            <div><Label htmlFor="baked-stickers">Animated Stickers</Label><select id="baked-stickers" value={effects.stickers} onChange={e => onEffectsChange?.({ ...effects, stickers: e.target.value as ReelEffects['stickers'] })} className="w-full rounded-md border bg-background p-2 text-xs">{STICKER_THEMES.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></div>
+            <div><Label htmlFor="sticker-side">Sticker Position</Label><select id="sticker-side" value={effects.side} onChange={e => onEffectsChange?.({ ...effects, side: e.target.value as ReelEffects['side'] })} className="w-full rounded-md border bg-background p-2 text-xs"><option value="right">Right edge</option><option value="left">Left edge</option></select></div>
+          </div>
+          <p className="text-xs text-muted-foreground">Gold embossed lettering, purple–emerald depth and crisp vector stickers. The original crest and footage stay unchanged. Matching uses your title, not visual analysis; choose an edge clear of faces, or turn stickers off.</p>
+          <Button size="sm" variant="outline" aria-pressed={showEffects} onClick={() => setShowEffects(value => !value)}>{showEffects ? 'Hide Baked Effects Preview' : 'Show Baked Effects Preview'}</Button>
+          {showEffects && <div><canvas ref={effectsPreview} aria-label="Baked effects preview" className="max-h-64 max-w-full mx-auto rounded-md" /><p className="text-xs text-muted-foreground">Play the selected cut below to animate this preview. Photo opening is included when baking.</p></div>}
+        </div>
+      </details>
       <Label className="flex items-center gap-2"><input type="checkbox" checked={useOpening} disabled={!opening} onChange={e => { const enabled = e.target.checked; setUseOpening(enabled); applyCut(start, end, enabled && opening ? opening.duration : 0); }} />Add photo animation before event video</Label>
       {!opening && <p className="text-xs text-muted-foreground">Select Multiple in Step 1 to enable the animated opening.</p>}
       {useOpening && opening && <p className="text-xs text-muted-foreground">{opening.images.length} photos · {opening.duration} s opening · Uses the Photo-to-Video size and duration selected above.</p>}
@@ -162,7 +203,7 @@ export default function VideoBrander({ audioSettings = DEFAULT_REEL_AUDIO, quali
       <video ref={preview} src={source.url} controls playsInline aria-label="Selected cut preview" className="max-h-64 max-w-full mx-auto rounded-md" onTimeUpdate={e => { if (e.currentTarget.currentTime >= end) e.currentTarget.pause(); }} />
       <GuidanceButton size="sm" variant="outline" blockedReason={cutError} focusSelector="#event-cut-end" onClick={() => { if (preview.current) { preview.current.currentTime = start; void preview.current.play().catch(() => setError('Click the video play control to preview your cut.')); } }}>Preview Selected Cut</GuidanceButton>
     </fieldset>
-    <p className="text-xs text-muted-foreground">Creates one branded MP4 from your opening and selected cut. Keep this tab visible. Takes about {Math.max(0, total).toFixed(1)} seconds. No AI credits used. The original file is unchanged.</p>
+    <p className="text-xs text-muted-foreground">Creates one branded MP4 from your opening and selected cut. {quality === 'full' ? 'Full HD · 30 fps · up to 10 Mbps, adjusted for the 50 MB limit.' : 'Smooth HD · 24 fps · up to 3.5 Mbps.'} Source resolution is preserved, not artificially sharpened. Keep this tab visible. Takes about {Math.max(0, total).toFixed(1)} seconds. No AI credits used. The original file is unchanged.</p>
     <div className="flex flex-wrap gap-2">
       <GuidanceButton size="sm" disabled={disabled || busy} blockedReason={!title.trim() ? "Please enter an Event Title above before baking your MP4." : cutError} focusSelector={!title.trim() ? "#reel-title" : "#event-cut-end"} onClick={() => void bake()}>{busy ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Stamp className="h-4 w-4 mr-2" />}{busy ? (progress ? `Branding… ${progress}%` : 'Preparing video…') : 'Bake Logo & Title into MP4'}</GuidanceButton>
       {busy && <Button size="sm" variant="outline" onClick={cancel}><Square className="h-3 w-3 mr-2" />Cancel</Button>}

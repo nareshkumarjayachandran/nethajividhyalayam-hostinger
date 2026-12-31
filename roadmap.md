@@ -654,3 +654,9 @@
 - [x] Give the new action a compact vibrant colourful 3D finish.
 - [x] Check prompt rules, copying, source changes and desktop/tablet/phone layout.
 - [x] Include 3D depth and immersive 4D/5D-style visual directions without promising actual dimensions or automatic animation.
+
+# Vibrant baked MP4 effects
+- [x] Add optional vector stickers, embossed titles and local effects preview to MP4 baking.
+- [x] Improve Full HD encoding within existing file limits; preserve source and publishing safeguards.
+- [x] Verify focused tests, actual MP4 output and compact screen layouts.
+- [x] Include the owner-selected colourful 3D school name and contacts in baked event MP4s.
