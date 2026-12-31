@@ -172,7 +172,7 @@ export function reelPhotoRect(imageWidth: number, imageHeight: number, _motion: 
 export const SCHOOL_NAME_SECONDS = 5;
 /** Seconds every animated occasion label stays on screen before fading away. */
 export const OCCASION_LABEL_SECONDS = 5;
-/** Large vibrant gray 3D school name beside the crest, shown for the first five seconds only. */
+/** Silver or embossed gold school name beside the crest for the first five seconds. */
 export function drawReelSchoolName(ctx: CanvasRenderingContext2D, time: number, width: number, height: number, x: number, top: number, logoSize: number, vibrant = false) {
   const alpha = time < SCHOOL_NAME_SECONDS - .6 ? 1 : Math.max(0, (SCHOOL_NAME_SECONDS - time) / .6);
   if (alpha <= 0) return;
@@ -196,7 +196,20 @@ export function drawReelSchoolName(ctx: CanvasRenderingContext2D, time: number, 
     const g = ctx.createLinearGradient(0, y - size, 0, y);
     g.addColorStop(0, vibrant ? '#FFFAD8' : '#FFFFFF'); g.addColorStop(.45, vibrant ? '#FFD56B' : '#D2D8DE'); g.addColorStop(1, vibrant ? '#EB8728' : '#6E767F');
     ctx.shadowColor = '#000000aa'; ctx.shadowBlur = size * .18; ctx.shadowOffsetY = size * .08;
-    ctx.strokeStyle = vibrant ? '#48256D' : '#1B1F23'; ctx.lineWidth = Math.max(2, size * .16); ctx.strokeText(text, centerX, y);
+    if (vibrant) {
+      const depth = size * .09;
+      ctx.lineWidth = size * .19;
+      ctx.strokeStyle = '#2D1548';
+      ctx.strokeText(text, centerX, y + depth);
+      ctx.shadowColor = 'transparent';
+      ctx.strokeStyle = '#48256D';
+      ctx.strokeText(text, centerX, y);
+      ctx.strokeStyle = g;
+      ctx.lineWidth = size * .048;
+      ctx.strokeText(text, centerX, y);
+    } else {
+      ctx.strokeStyle = '#1B1F23'; ctx.lineWidth = Math.max(2, size * .16); ctx.strokeText(text, centerX, y);
+    }
     ctx.shadowColor = 'transparent'; ctx.fillStyle = g; ctx.fillText(text, centerX, y);
   };
   const s1 = fit(SCHOOL_BRAND.name, '900', logoSize * .60);
