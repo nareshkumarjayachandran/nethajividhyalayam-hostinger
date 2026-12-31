@@ -177,14 +177,15 @@ export function drawReelSchoolName(ctx: CanvasRenderingContext2D, time: number, 
   const alpha = time < SCHOOL_NAME_SECONDS - .6 ? 1 : Math.max(0, (SCHOOL_NAME_SECONDS - time) / .6);
   if (alpha <= 0) return;
   const maxW = width - x - Math.min(width, height) * .04;
-  ctx.save(); ctx.globalAlpha = alpha; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';
+  const centerX = x + maxW / 2;
+  ctx.save(); ctx.globalAlpha = alpha; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';
   const fit = (text: string, weight: string, ideal: number) => { let size = ideal; ctx.font = `${weight} ${size}px Arial Black, Arial, sans-serif`; const w = ctx.measureText(text).width; if (w > maxW) { size = Math.max(10, size * maxW / w); ctx.font = `${weight} ${size}px Arial Black, Arial, sans-serif`; } return size; };
   const paint = (text: string, size: number, y: number) => {
     const g = ctx.createLinearGradient(0, y - size, 0, y);
     g.addColorStop(0, vibrant ? '#FFFAD8' : '#FFFFFF'); g.addColorStop(.45, vibrant ? '#FFD56B' : '#D2D8DE'); g.addColorStop(1, vibrant ? '#EB8728' : '#6E767F');
     ctx.shadowColor = '#000000aa'; ctx.shadowBlur = size * .18; ctx.shadowOffsetY = size * .08;
-    ctx.strokeStyle = vibrant ? '#48256D' : '#1B1F23'; ctx.lineWidth = Math.max(2, size * .16); ctx.strokeText(text, x, y);
-    ctx.shadowColor = 'transparent'; ctx.fillStyle = g; ctx.fillText(text, x, y);
+    ctx.strokeStyle = vibrant ? '#48256D' : '#1B1F23'; ctx.lineWidth = Math.max(2, size * .16); ctx.strokeText(text, centerX, y);
+    ctx.shadowColor = 'transparent'; ctx.fillStyle = g; ctx.fillText(text, centerX, y);
   };
   const s1 = fit(SCHOOL_BRAND.name, '900', logoSize * .42);
   const y1 = top + logoSize * .48;
