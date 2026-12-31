@@ -1,3 +1,7 @@
+# Daily Auto-Broadcast testing
+- [x] Add a compact manual testing-only button and protected read-only diagnostics.
+- [x] Verify 13 tests, protected-function type check, live staff test and unsigned rejection, responsive results and no publication or schedule changes.
+
 # AI Cinematic Video Director
 - [x] Add an isolated staff-only Studio tab with private local media intake, honest AI analysis, editable storyboard, prompts, exports and branded end-card tools.
 - [x] Pass 78 Director/artwork/reel tests, both protected-function type checks, compilation and signed-in 1280/705/390 browser checks with controlled AI responses; verify real local media, cancellation, retry, reorder/remove, JSON/text and transparent branding exports without deploying or publishing.

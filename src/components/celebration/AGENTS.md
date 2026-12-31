@@ -11,3 +11,5 @@
 - Do not add stock-photo library panels or automatic occasion photo selectors; preserve explicit campus uploads and AI artwork controls so background selection stays with staff.
 
 - Keep AI Cinematic Video Director isolated in its Studio tab and `cinematic*` modules; local media stays private, explicit consent gates reduced AI samples, and measured/estimated/unavailable results remain distinct without automatic publishing.
+
+- Keep Daily Auto-Broadcast diagnostics in the staff-protected, read-only test-daily-broadcast function; never import publishing or AI operations there, so manual tests cannot consume or replay daily runs.
