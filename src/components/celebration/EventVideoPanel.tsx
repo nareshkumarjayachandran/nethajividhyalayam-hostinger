@@ -101,16 +101,41 @@ export default function EventVideoPanel({ active, studioPhoto }: { active: boole
         <h2 className="font-serif text-xl font-bold text-primary">Event Video Reel</h2>
         <p className="text-sm text-muted-foreground">One connected workspace: optional photo opening → event video → finished MP4 → website.</p>
         <ol aria-label="Video creation steps" className="grid grid-cols-2 lg:grid-cols-4 gap-2 text-xs font-medium">
-          {['1 · Select Photos', '2 · Upload MP4', '3 · Trim & Bake', '4 · Preview & Publish'].map((step, index) => <li key={step} className="rounded-lg border bg-background p-2 flex items-center gap-2">{(index === 0 ? opening : index === 1 ? reel : ready) ? <CheckCircle2 className="h-4 w-4 text-primary shrink-0" /> : <Film className="h-4 w-4 text-muted-foreground shrink-0" />}{step}</li>)}
+          {['1 · Photo Opening (Optional)', '2 · Upload MP4', '3 · Trim & Bake', '4 · Preview & Publish'].map((step, index) => <li key={step} className="rounded-lg border bg-background p-2 flex items-center gap-2">{(index === 0 ? opening : index === 1 ? reel : ready) ? <CheckCircle2 className="h-4 w-4 text-primary shrink-0" /> : <Film className="h-4 w-4 text-muted-foreground shrink-0" />}{step}</li>)}
         </ol>
       </div>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <fieldset disabled={publishing || composing || branding} className="grid sm:grid-cols-2 gap-4">
         <div className="space-y-2"><Label htmlFor="reel-title">Event Title</Label><Input id="reel-title" maxLength={160} value={title} onChange={event => setTitle(event.target.value)} /></div>
         <div className="space-y-2"><Label htmlFor="reel-date">Event Date</Label><Input id="reel-date" type="date" value={date} onChange={event => setDate(event.target.value)} /></div>
-        <Label className="flex items-center gap-2 sm:col-span-2"><Checkbox checked={alreadyBranded} onCheckedChange={value => { setAlreadyBranded(value === true); setFinished(null); }} />MP4 already includes the school logo and title</Label>
       </fieldset>
-      <ExternalVideoPrompt disabled={publishing || composing || branding || checking} />
+      <StudioSection title="1 · Photo Opening (Optional)" icon={Images} tone="photo">
+      <PhotoReelCreator audioSettings={audioSettings} quality={quality} titleDuration={titleDuration} titleTiming={titleTiming} titleDelay={titleDelay} title={title} date={date} style={labelStyle} active={active} disabled={publishing || checking || branding} onOpeningChange={setOpening} onBusyChange={setComposing} studioPhoto={studioPhoto} onUse={(file, duration) => {
+        const invalid = validateReelFile(file) || validateReelDuration(duration);
+        if (invalid) { setError(invalid); return; }
+        selectionVersion.current++; if (pendingUrl.current) URL.revokeObjectURL(pendingUrl.current); pendingUrl.current = null;
+        setChecking(false); setError(''); setAlreadyBranded(true);
+        setReel({ url: URL.createObjectURL(file), name: file.name, size: file.size, duration, file });
+      }} />
+      </StudioSection>
+      <section className="rounded-xl border bg-muted/20 p-3 space-y-2" aria-label="Upload event video">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h3 className="font-semibold text-primary">2. Upload Event MP4</h3>
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={() => inputRef.current?.click()} disabled={checking || publishing}>
+            {checking ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Upload className="w-4 h-4 mr-2" />}
+            {checking ? 'Checking Video…' : reel ? 'Replace MP4 Video' : 'Upload MP4 Video'}
+          </Button>
+          {reel && <Button variant="outline" aria-label="Remove video" title="Remove video" disabled={publishing || composing} onClick={() => { setReel(null); setFinished(null); setError(''); setBranding(false); setAlreadyBranded(false); }}><Trash2 className="w-4 h-4" /></Button>}
+        </div>
+      </div>
+      <input ref={inputRef} type="file" accept="video/mp4,.mp4" aria-label="Choose MP4 video" className="hidden" onChange={(event) => void selectVideo(event)} />
+        <p className="text-xs text-muted-foreground">Source MP4 up to 150 MB. Five-minute and longer videos supported; Step 3 selects the portion to use. The original file stays unchanged.</p>
+        {opening && <p className="text-sm font-medium text-primary">Linked opening: {opening.images.length} photos · {opening.duration} seconds</p>}
+        <fieldset disabled={publishing || composing || branding}>
+          <Label className="flex items-center gap-2 text-sm"><Checkbox checked={alreadyBranded} onCheckedChange={value => { setAlreadyBranded(value === true); setFinished(null); }} />MP4 already includes the school logo and title</Label>
+        </fieldset>
+      </section>
       <StudioSection title="Label, Timing & Video Quality" icon={SlidersHorizontal} tone="video">
       <fieldset disabled={publishing || composing || branding} className="space-y-2">
         <legend className="text-sm font-medium mb-2">Animated Occasion Label</legend>
@@ -137,30 +162,7 @@ export default function EventVideoPanel({ active, studioPhoto }: { active: boole
       <StudioSection title="Audio & Background Music" icon={Music} tone="video">
       <ReelAudioPanel settings={audioSettings} active={active} disabled={publishing || composing || branding || checking} source={reel?.url} onChange={settings => { setAudioSettings(settings); setAlreadyBranded(false); }} />
       </StudioSection>
-      <StudioSection title="1 · Photo Opening (Optional)" icon={Images} tone="photo">
-      <PhotoReelCreator audioSettings={audioSettings} quality={quality} titleDuration={titleDuration} titleTiming={titleTiming} titleDelay={titleDelay} title={title} date={date} style={labelStyle} active={active} disabled={publishing || checking || branding} onOpeningChange={setOpening} onBusyChange={setComposing} studioPhoto={studioPhoto} onUse={(file, duration) => {
-        const invalid = validateReelFile(file) || validateReelDuration(duration);
-        if (invalid) { setError(invalid); return; }
-        selectionVersion.current++; if (pendingUrl.current) URL.revokeObjectURL(pendingUrl.current); pendingUrl.current = null;
-        setChecking(false); setError(''); setAlreadyBranded(true);
-        setReel({ url: URL.createObjectURL(file), name: file.name, size: file.size, duration, file });
-      }} />
-      </StudioSection>
-      <section className="rounded-xl border bg-muted/20 p-3 space-y-2" aria-label="Upload event video">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="font-semibold text-primary">2. Upload Event MP4</h3>
-        <div className="flex flex-wrap gap-2">
-          <Button onClick={() => inputRef.current?.click()} disabled={checking || publishing}>
-            {checking ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Upload className="w-4 h-4 mr-2" />}
-            {checking ? 'Checking Video…' : reel ? 'Replace MP4 Video' : 'Upload MP4 Video'}
-          </Button>
-          {reel && <Button variant="outline" aria-label="Remove video" title="Remove video" disabled={publishing || composing} onClick={() => { setReel(null); setFinished(null); setError(''); setBranding(false); setAlreadyBranded(false); }}><Trash2 className="w-4 h-4" /></Button>}
-        </div>
-      </div>
-      <input ref={inputRef} type="file" accept="video/mp4,.mp4" aria-label="Choose MP4 video" className="hidden" onChange={(event) => void selectVideo(event)} />
-        <p className="text-xs text-muted-foreground">Source MP4 up to 150 MB. Five-minute and longer videos supported; Step 3 selects the portion to use. The original file stays unchanged.</p>
-        {opening && <p className="text-sm font-medium text-primary">Linked opening: {opening.images.length} photos · {opening.duration} seconds</p>}
-      </section>
+      <ExternalVideoPrompt disabled={publishing || composing || branding || checking} />
       {!ready && videoPreview}
       {reel && <div hidden={Boolean(finished)}>
         <VideoBrander audioSettings={audioSettings} quality={quality} titleDuration={titleDuration} titleTiming={titleTiming} titleDelay={titleDelay} key={reel.url} source={reel} opening={opening} active={active && !finished} title={title} date={date} style={labelStyle} disabled={publishing || composing || checking} onBusyChange={setBranding} onBranded={(file, duration) => {
@@ -169,7 +171,6 @@ export default function EventVideoPanel({ active, studioPhoto }: { active: boole
       </div>}
       <StudioSection title="4 · Preview & Publish Finished Video" icon={Send} tone="publish" revealKey={ready ? 1 : 0}>
       <section id="event-video-publishing" aria-label="Preview and publish finished video" className="rounded-xl border border-primary/30 bg-primary/5 p-4 space-y-3">
-        <h3 className="font-semibold text-primary">4. Preview &amp; Publish to Website</h3>
         {ready && videoPreview}
         {ready ? <div role="status" className="rounded-lg border bg-background p-3 space-y-2">
           <p className="font-semibold flex items-center gap-2"><CheckCircle2 className="h-5 w-5 text-primary" />Finished MP4 Ready</p>
