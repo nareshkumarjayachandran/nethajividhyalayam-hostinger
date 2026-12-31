@@ -162,7 +162,7 @@ export default function EventVideoPanel({ active, studioPhoto }: { active: boole
       <StudioSection title="Audio & Background Music" icon={Music} tone="video">
       <ReelAudioPanel settings={audioSettings} active={active} disabled={publishing || composing || branding || checking} source={reel?.url} onChange={settings => { setAudioSettings(settings); setAlreadyBranded(false); }} />
       </StudioSection>
-      <ExternalVideoPrompt disabled={publishing || composing || branding || checking} />
+      <ExternalVideoPrompt context={{ title, date, source: reel ? { name: reel.name, duration: reel.duration } : undefined }} disabled={publishing || composing || branding || checking} />
       {!ready && videoPreview}
       {reel && <div hidden={Boolean(finished)}>
         <VideoBrander audioSettings={audioSettings} quality={quality} titleDuration={titleDuration} titleTiming={titleTiming} titleDelay={titleDelay} key={reel.url} source={reel} opening={opening} active={active && !finished} title={title} date={date} style={labelStyle} disabled={publishing || composing || checking} onBusyChange={setBranding} onBranded={(file, duration) => {

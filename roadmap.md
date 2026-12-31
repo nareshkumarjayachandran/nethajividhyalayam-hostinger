@@ -648,3 +648,9 @@
 - [x] Enable Uniform code and Footer contact by default in poster prompts.
 - [x] Add compact video prompt tools with Google Flow default and independent hidden branding options.
 - [x] 43 focused tests passed; signed-in desktop/tablet/phone checks confirm defaults, ordered menu, seven secure new tabs, hidden copying and recovery. External destination content simulated; no media generated or published. Compilation clean; existing YouTube status 502 remains unrelated. Live release unverified.
+
+# Free smart Event Video Reel prompt
+- [x] Build editable metadata-based cinematic directions and preserve copy/template safeguards.
+- [x] Give the new action a compact vibrant colourful 3D finish.
+- [x] Check prompt rules, copying, source changes and desktop/tablet/phone layout.
+- [x] Include 3D depth and immersive 4D/5D-style visual directions without promising actual dimensions or automatic animation.

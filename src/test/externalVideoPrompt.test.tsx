@@ -87,6 +87,36 @@ describe('external video prompts', () => {
     expect(screen.getByLabelText('Video scene prompt')).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Copy Prompt & Open Google Flow', hidden: true })).toBeDisabled();
   });
+  it('builds from the uploaded source, keeps edits on changes and refreshes explicitly', async () => {
+    const context = { title: 'Sports Day', date: '2026-12-31', source: { name: 'race.mp4', duration: 120 } };
+    const view = render(<ExternalVideoPrompt context={context} />);
+    fireEvent.click(screen.getByText('AI Video Prompt (Optional)'));
+    fireEvent.click(screen.getByRole('button', { name: 'Build Smart Prompt · Free' }));
+    expect((screen.getByLabelText('Video scene prompt') as HTMLTextAreaElement).value).toContain('Sports · medals');
+    fireEvent.change(screen.getByLabelText('Video scene prompt'), { target: { value: 'My edited documentary plan' } });
+    view.rerender(<ExternalVideoPrompt context={{ ...context, title: 'Christmas' }} />);
+    expect(screen.getByLabelText('Video scene prompt')).toHaveValue('My edited documentary plan');
+    expect(screen.getByRole('alert')).toHaveTextContent('details changed');
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh Smart Prompt · Free' }));
+    expect((screen.getByLabelText('Video scene prompt') as HTMLTextAreaElement).value).toContain('Christmas · snow');
+    openMenu();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Copy Prompt & Open Google Flow' }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledOnce());
+    expect(writeText.mock.calls[0][0]).toContain('SOURCE PRESERVATION');
+    expect(writeText.mock.calls[0][0]).toContain('MANDATORY SCHOOL FOOTER');
+    expect(screen.getByRole('status')).toHaveTextContent('No video was sent or edited');
+  });
+  it('explains missing video or title and locks building during processing', () => {
+    const view = render(<ExternalVideoPrompt context={{ title: '', date: '' }} />);
+    fireEvent.click(screen.getByText('AI Video Prompt (Optional)'));
+    fireEvent.click(screen.getByRole('button', { name: 'Build Smart Prompt · Free' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Upload an MP4');
+    view.rerender(<ExternalVideoPrompt context={{ title: '', date: '', source: { name: 'x.mp4', duration: 2 } }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Build Smart Prompt · Free' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter the event title');
+    view.rerender(<ExternalVideoPrompt disabled context={{ title: 'Sports', date: '', source: { name: 'x.mp4', duration: 2 } }} />);
+    expect(screen.getByRole('button', { name: 'Build Smart Prompt · Free' })).toBeDisabled();
+  });
   it('uses Monday IST uniform and omits all additions for an empty scene', () => {
     const prompt = buildExternalVideoPrompt('School scene', { uniform: true, footer: false }, new Date('2027-01-03T18:30:00Z'));
     expect(prompt).toContain('#FFFFFF');

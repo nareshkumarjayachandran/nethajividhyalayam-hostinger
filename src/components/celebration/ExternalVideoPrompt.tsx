@@ -8,6 +8,8 @@ import { CINEMATIC_SCENE_TEMPLATE } from "@/lib/cinematicSceneTemplate";
 import { buildExternalVideoPrompt } from "@/lib/externalArtworkPrompt";
 import { focusGuidanceField } from "@/lib/actionGuidance";
 import StudioSection from "./StudioSection";
+import { GuidanceButton } from "@/components/ui/guidance-button";
+import { buildFreeReelScene, buildSourceReelPrompt, type FreeReelContext } from "@/lib/freeReelPrompt";
 
 export const EXTERNAL_VIDEO_TOOLS = [
   { name: "Google Flow", url: "https://labs.google/fx/tools/flow", Icon: Sparkles, tone: "video" },
@@ -21,7 +23,7 @@ export const EXTERNAL_VIDEO_TOOLS = [
 
 const checkboxStyle = "gap-2 text-xs [&>span]:rounded-sm [&>span]:border [&>span]:border-[hsl(var(--studio-check))] [&>span]:shadow-sm data-[state=checked]:[&>span]:bg-[hsl(var(--studio-check))] data-[state=checked]:[&>span]:text-[hsl(var(--studio-check-gold))]";
 
-export default function ExternalVideoPrompt({ disabled = false }: { disabled?: boolean }) {
+export default function ExternalVideoPrompt({ disabled = false, context }: { disabled?: boolean; context?: FreeReelContext }) {
   const [scene, setScene] = useState("");
   const [uniform, setUniform] = useState(true);
   const [footer, setFooter] = useState(true);
@@ -30,6 +32,16 @@ export default function ExternalVideoPrompt({ disabled = false }: { disabled?: b
   const [guidance, setGuidance] = useState("");
   const [status, setStatus] = useState("");
   const [manual, setManual] = useState("");
+  const [generatedFor, setGeneratedFor] = useState("");
+  const contextKey = JSON.stringify(context);
+  const sourceChanged = Boolean(generatedFor && generatedFor !== contextKey);
+  const buildScene = () => {
+    if (!context) return;
+    const next = buildFreeReelScene(context);
+    if (!next) return;
+    setScene(next); setGeneratedFor(contextKey); setManual(""); setGuidance("");
+    setStatus("Free smart prompt ready. Review and edit it before copying; only title, date and video duration were used.");
+  };
   const changeOpen = (next: boolean) => {
     if (disabled) { setOpen(false); return; }
     setGuidance(""); setOpen(next);
@@ -48,11 +60,11 @@ export default function ExternalVideoPrompt({ disabled = false }: { disabled?: b
   const copy = async (name: string) => {
     if (disabled || !scene.trim()) return;
     setSelected(name);
-    const prompt = buildExternalVideoPrompt(scene, { uniform, footer });
+    const prompt = context?.source ? buildSourceReelPrompt(scene, { uniform, footer }, context) : buildExternalVideoPrompt(scene, { uniform, footer });
     setManual("");
     try {
       await navigator.clipboard.writeText(prompt);
-      setStatus(`Prompt copied. Paste it in ${name}, generate and download an MP4, then use Upload MP4 Video below.`);
+      setStatus(`Prompt copied. Paste it in ${name} or your video editor. No video was sent or edited. Upload the finished MP4 using Upload MP4 Video.`);
     } catch {
       setManual(prompt);
       setStatus(`${name} opens separately. Automatic copying was blocked; copy the full prompt manually below. If no tab appears, allow new tabs for this site.`);
@@ -60,8 +72,13 @@ export default function ExternalVideoPrompt({ disabled = false }: { disabled?: b
   };
   return <StudioSection title="AI Video Prompt (Optional)" icon={Sparkles} tone="video">
     <div className="space-y-2">
+      {context && <>
+        <GuidanceButton type="button" size="sm" disabled={disabled} className="studio-smart-prompt-button h-8 gap-1.5 px-2.5 text-xs" blockedReason={!context.source ? "Upload an MP4 video first to build its free smart prompt." : !context.title.trim() ? "Enter the event title to choose related sticker suggestions." : null} focusSelector={!context.source ? '[aria-label="Choose MP4 video"]' : '#reel-title'} onClick={buildScene}><WandSparkles className="h-3.5 w-3.5" />{generatedFor ? 'Refresh Smart Prompt' : 'Build Smart Prompt'}<span className="text-[10px]">· Free</span></GuidanceButton>
+        <p className="text-[11px] text-muted-foreground">Uses title, date and video length only — not visual AI analysis. Suggests logo, 3D stickers, camera cues and closing branding; does not edit your MP4.</p>
+        {sourceChanged && <p role="alert" className="text-xs text-muted-foreground">Video or event details changed. Refresh Smart Prompt to update the plan; your edits are kept until you refresh.</p>}
+      </>}
       <Label htmlFor="reel-ai-prompt" className="text-xs">Video scene prompt</Label>
-      <Textarea id="reel-ai-prompt" rows={2} maxLength={2000} disabled={disabled} value={scene} onChange={e => { setScene(e.target.value); setGuidance(""); setStatus(""); setManual(""); }} placeholder="Describe your school scene, movement and camera style…" className="text-xs" />
+      <Textarea id="reel-ai-prompt" rows={2} maxLength={8000} disabled={disabled} value={scene} onChange={e => { setScene(e.target.value); setGuidance(""); setStatus(""); setManual(""); }} placeholder="Describe your school scene, movement and camera style…" className="text-xs" />
       <DropdownMenu open={open && !disabled} onOpenChange={changeOpen}>
         <DropdownMenuTrigger asChild><Button type="button" size="sm" variant="secondary" disabled={disabled} className="h-8 gap-1.5 px-2.5 text-xs shadow-sm"><Copy className="h-3.5 w-3.5" />Copy Prompt &amp; Open {selected}<ChevronDown className="h-3 w-3 opacity-70" /></Button></DropdownMenuTrigger>
         <DropdownMenuContent align="start" onCloseAutoFocus={e => { if (guidance) { e.preventDefault(); focusGuidanceField(document.getElementById("reel-ai-prompt")); } }} className="celebration-workspace min-w-[230px]">
@@ -76,7 +93,7 @@ export default function ExternalVideoPrompt({ disabled = false }: { disabled?: b
         </DropdownMenuContent>
       </DropdownMenu>
       <p className="text-[11px] text-muted-foreground">0 Lovable AI credits for copying/opening. Each site controls free allowances, watermarks and charges; check before generating. No automatic upload or generation.</p>
-      <p className="text-[11px] text-muted-foreground">AI clips are illustrations, not real event footage. Check faces, uniforms and contact spelling before publishing; Studio can add reliable branding after upload.</p>
+      <p className="text-[11px] text-muted-foreground">{context?.source ? 'Preserve authentic footage and uniforms. Apply the original logo and contact text as fixed graphics in your editor; review stickers before use.' : 'AI clips are illustrations, not real event footage. Check faces, uniforms and contact spelling before publishing; Studio can add reliable branding after upload.'}</p>
       {guidance && <p role="alert" className="text-xs text-destructive">{guidance}</p>}
       {status && <p role="status" className="text-xs text-muted-foreground">{status}</p>}
       {manual && <details className="text-xs"><summary className="cursor-pointer">Copy full video prompt manually</summary><Textarea aria-label="Full video prompt for manual copying" readOnly value={manual} rows={3} onFocus={e => e.currentTarget.select()} className="mt-1 text-xs" /></details>}
