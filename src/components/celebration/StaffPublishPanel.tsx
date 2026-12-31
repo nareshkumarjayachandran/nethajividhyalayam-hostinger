@@ -36,7 +36,7 @@ const StaffPublishPanel = ({ draft }: StaffPublishPanelProps) => {
   const [posts, setPosts] = useState<CelebrationPostRecord[]>([]);
   const [loadingPosts, setLoadingPosts] = useState(false);
 
-  const [autoPost, setAutoPost] = useState(false);
+  const [autoPost, setAutoPost] = useState(true);
   const [facebook, setFacebook] = useState(true);
   const [instagram, setInstagram] = useState(true);
   const [socialLanguage, setSocialLanguage] = useState<SocialLanguage>("bilingual");
