@@ -275,6 +275,54 @@ export type Database = {
           },
         ]
       }
+      celebration_daily_test_runs: {
+        Row: {
+          created_at: string
+          id: string
+          message: string
+          platforms: string[]
+          post_id: string | null
+          requested_by: string
+          school_date: string
+          status: string
+          titles: string[]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id: string
+          message?: string
+          platforms?: string[]
+          post_id?: string | null
+          requested_by: string
+          school_date: string
+          status?: string
+          titles?: string[]
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message?: string
+          platforms?: string[]
+          post_id?: string | null
+          requested_by?: string
+          school_date?: string
+          status?: string
+          titles?: string[]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "celebration_daily_test_runs_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "celebration_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       celebration_display_settings: {
         Row: {
           display_range: string

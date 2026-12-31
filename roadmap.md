@@ -1,3 +1,7 @@
+# Real Daily Auto-Broadcast test delivery
+- [x] Add an explicitly confirmed Facebook/Instagram test-send using the daily poster flow and separate duplicate-safe history.
+- [x] Real test: Instagram published; Facebook rejected the saved Page access with code 200. Separate Test history persists after reload, identical request does not send again, missing confirmation/unsigned calls are rejected, and schedule/daily claims/photo queue/Home/Events stay unchanged. Desktop/tablet/phone checks pass.
+
 # Daily Auto-Broadcast testing
 - [x] Add a compact manual testing-only button and protected read-only diagnostics.
 - [x] Verify 13 tests, protected-function type check, live staff test and unsigned rejection, responsive results and no publication or schedule changes.

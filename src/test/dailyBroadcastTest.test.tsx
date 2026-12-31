@@ -39,3 +39,71 @@ it('rejects personal token identity, expiry, invalid config and network errors h
  const request=vi.fn();expect((await checkMetaAccess('facebook','','',request)).status).toBe('fail');expect(request).not.toHaveBeenCalled();
  expect((await checkMetaAccess('instagram','123456','test-token-long-enough-123',vi.fn().mockRejectedValue(new Error('network')))).status).toBe('fail');
 });
+
+it('real sending requires explicit confirmation, records history and does not call scheduled run',async()=>{
+ const today=[{id:'daily',title:'School Life'}];
+ invoke.mockResolvedValueOnce({...initial,data:{...initial.data,today}})
+  .mockResolvedValueOnce({data:{checkedAt:'2026-12-31T07:00:00Z',message:'Readiness checked.',checks:[]}})
+  .mockResolvedValueOnce({data:{status:'partial',message:'Facebook failed • Instagram published'}})
+  .mockResolvedValueOnce({...initial,data:{...initial.data,today,runs:[{id:'test-id',school_date:'2026-12-31',is_test:true,created_at:'2026-12-31T07:00:00Z',titles:['School Life'],status:'partial',message:'Facebook failed • Instagram published'}]}});
+ render(<QueryClientProvider client={new QueryClient()}><DailyAutomationPanel/></QueryClientProvider>);
+ fireEvent.click(await screen.findByRole('button',{name:'Test Daily Auto-Broadcast'}));
+ fireEvent.click(await screen.findByRole('button',{name:'Send Real Test Now'}));
+ expect(invoke).toHaveBeenCalledTimes(2);
+ expect(screen.getByRole('alertdialog')).toHaveTextContent('publicly');
+ fireEvent.click(screen.getByRole('button',{name:'Cancel'}));
+ expect(invoke).toHaveBeenCalledTimes(2);
+ fireEvent.click(screen.getByRole('button',{name:'Send Real Test Now'}));
+ fireEvent.click(screen.getByRole('button',{name:'Send Test to Both Now'}));
+ expect(await screen.findByRole('status',{name:'Real broadcast test result'})).toHaveTextContent('Instagram published');
+ await waitFor(()=>expect(screen.getByText(/TEST • .*partial/)).toBeInTheDocument());
+ const call=invoke.mock.calls[2];
+ expect(call[0]).toBe('daily-celebration-broadcast');
+ expect(call[1].body).toMatchObject({action:'send_test',confirmed:true});
+ expect(call[1].body.requestId).toMatch(/^[0-9a-f-]{36}$/);
+ expect(invoke.mock.calls.some(([,options])=>['run','save'].includes(options.body.action))).toBe(false);
+});
+it('an uncertain response reuses the same request instead of creating another social test',async()=>{
+ const loaded={...initial,data:{...initial.data,today:[{id:'daily',title:'School Life'}]}};
+ invoke.mockResolvedValueOnce(loaded).mockResolvedValueOnce({data:{checkedAt:new Date().toISOString(),message:'Checked',checks:[]}})
+ .mockResolvedValueOnce({data:{status:'uncertain',message:'Check feeds before retrying'}}).mockResolvedValueOnce(loaded)
+ .mockResolvedValueOnce({data:{status:'published',message:'Already delivered'}}).mockResolvedValueOnce(loaded);
+ render(<QueryClientProvider client={new QueryClient()}><DailyAutomationPanel/></QueryClientProvider>);
+ fireEvent.click(await screen.findByRole('button',{name:'Test Daily Auto-Broadcast'}));
+ fireEvent.click(await screen.findByRole('button',{name:'Send Real Test Now'}));
+ fireEvent.click(screen.getByRole('button',{name:'Send Test to Both Now'}));
+ fireEvent.click(await screen.findByRole('button',{name:'Check Same Test'}));
+ fireEvent.click(screen.getByRole('button',{name:'Send Test to Both Now'}));
+ expect(await screen.findByRole('status',{name:'Real broadcast test result'})).toHaveTextContent('Already delivered');
+ const calls=invoke.mock.calls.filter(([,o])=>o.body.action==='send_test');
+ expect(calls).toHaveLength(2);expect(calls[0][1].body.requestId).toBe(calls[1][1].body.requestId);
+});
+it('blocks another test-send and schedule changes while sending',async()=>{
+ invoke.mockResolvedValueOnce({...initial,data:{...initial.data,today:[{id:'daily',title:'School Life'}]}})
+ .mockResolvedValueOnce({data:{checkedAt:new Date().toISOString(),message:'Checked',checks:[]}})
+ .mockImplementationOnce(()=>new Promise(()=>{}));
+ render(<QueryClientProvider client={new QueryClient()}><DailyAutomationPanel/></QueryClientProvider>);
+ fireEvent.click(await screen.findByRole('button',{name:'Test Daily Auto-Broadcast'}));
+ fireEvent.click(await screen.findByRole('button',{name:'Send Real Test Now'}));
+ fireEvent.click(screen.getByRole('button',{name:'Send Test to Both Now'}));
+ expect(screen.getByRole('button',{name:'Sending…'})).toBeDisabled();
+ expect(screen.getByRole('switch',{name:'Daily Auto-Broadcast'})).toBeDisabled();
+ expect(invoke).toHaveBeenCalledTimes(3);
+});
+
+it('keeps the same test request after a network error instead of creating another attempt',async()=>{
+ const loaded={...initial,data:{...initial.data,today:[{id:'daily',title:'School Life'}]}};
+ invoke.mockResolvedValueOnce(loaded).mockResolvedValueOnce({data:{checkedAt:new Date().toISOString(),message:'Checked',checks:[]}})
+ .mockRejectedValueOnce(new Error('Connection lost')).mockResolvedValueOnce(loaded)
+ .mockResolvedValueOnce({data:{status:'partial',message:'Recorded result'}}).mockResolvedValueOnce(loaded);
+ render(<QueryClientProvider client={new QueryClient()}><DailyAutomationPanel/></QueryClientProvider>);
+ fireEvent.click(await screen.findByRole('button',{name:'Test Daily Auto-Broadcast'}));
+ fireEvent.click(await screen.findByRole('button',{name:'Send Real Test Now'}));
+ fireEvent.click(screen.getByRole('button',{name:'Send Test to Both Now'}));
+ expect(await screen.findByRole('status',{name:'Real broadcast test result'})).toHaveTextContent('Check Daily Delivery History');
+ fireEvent.click(await screen.findByRole('button',{name:'Check Same Test'}));
+ fireEvent.click(screen.getByRole('button',{name:'Send Test to Both Now'}));
+ expect(await screen.findByRole('status',{name:'Real broadcast test result'})).toHaveTextContent('Recorded result');
+ const calls=invoke.mock.calls.filter(([,o])=>o.body.action==='send_test');
+ expect(calls).toHaveLength(2);expect(calls[1][1].body.requestId).toBe(calls[0][1].body.requestId);
+});

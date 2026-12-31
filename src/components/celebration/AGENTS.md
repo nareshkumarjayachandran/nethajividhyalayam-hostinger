@@ -13,3 +13,5 @@
 - Keep AI Cinematic Video Director isolated in its Studio tab and `cinematic*` modules; local media stays private, explicit consent gates reduced AI samples, and measured/estimated/unavailable results remain distinct without automatic publishing.
 
 - Keep Daily Auto-Broadcast diagnostics in the staff-protected, read-only test-daily-broadcast function; never import publishing or AI operations there, so manual tests cannot consume or replay daily runs.
+
+- Route explicitly confirmed real daily tests through the existing daily publisher with separate idempotent test claims/history; keep readiness read-only and never change scheduled claims, photo-queue usage or Home/Events visibility.
