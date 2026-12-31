@@ -180,16 +180,18 @@ export function drawReelSchoolName(ctx: CanvasRenderingContext2D, time: number, 
   const centerX = x + maxW / 2;
   ctx.save(); ctx.globalAlpha = alpha; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';
   const fit = (text: string, weight: string, ideal: number) => {
-    // Fill the header after the crest without making wide-video text taller than the crest.
-    ctx.letterSpacing = '0px';
+    // Keep natural tracking rather than stretching short lines across wide videos.
+    // Reserve space for the embossed outline inside the shared header margins.
+    const available = Math.max(1, maxW - logoSize * .14);
     let size = ideal;
+    ctx.letterSpacing = `${size * .04}px`;
     ctx.font = `${weight} ${size}px Arial Black, Arial, sans-serif`;
     const naturalWidth = ctx.measureText(text).width;
-    if (naturalWidth > maxW) {
-      size *= maxW / naturalWidth;
+    if (naturalWidth > available) {
+      size *= available / naturalWidth;
+      ctx.letterSpacing = `${size * .04}px`;
       ctx.font = `${weight} ${size}px Arial Black, Arial, sans-serif`;
     }
-    ctx.letterSpacing = `${Math.max(0, maxW - ctx.measureText(text).width) / text.length}px`;
     return size;
   };
   const paint = (text: string, size: number, y: number) => {
@@ -213,10 +215,14 @@ export function drawReelSchoolName(ctx: CanvasRenderingContext2D, time: number, 
     ctx.shadowColor = 'transparent'; ctx.fillStyle = g; ctx.fillText(text, centerX, y);
   };
   const s1 = fit(SCHOOL_BRAND.name, '900', logoSize * .60);
-  const y1 = top + logoSize * .60;
-  paint(SCHOOL_BRAND.name, s1, y1);
   const s2 = fit('NURSERY AND PRIMARY SCHOOL', '800', logoSize * .32);
-  paint('NURSERY AND PRIMARY SCHOOL', s2, y1 + s2 * 1.35);
+  const gap = logoSize * .13;
+  const blockHeight = (s1 + s2) * .78 + gap;
+  const y1 = top + (logoSize - blockHeight) / 2 + s1 * .78;
+  fit(SCHOOL_BRAND.name, '900', s1);
+  paint(SCHOOL_BRAND.name, s1, y1);
+  fit('NURSERY AND PRIMARY SCHOOL', '800', s2);
+  paint('NURSERY AND PRIMARY SCHOOL', s2, y1 + gap + s2 * .78);
   ctx.restore();
 }
 export function drawReelContacts(ctx: CanvasRenderingContext2D, width: number, height: number, vibrant = false) {
