@@ -176,10 +176,22 @@ export const OCCASION_LABEL_SECONDS = 5;
 export function drawReelSchoolName(ctx: CanvasRenderingContext2D, time: number, width: number, height: number, x: number, top: number, logoSize: number, vibrant = false) {
   const alpha = time < SCHOOL_NAME_SECONDS - .6 ? 1 : Math.max(0, (SCHOOL_NAME_SECONDS - time) / .6);
   if (alpha <= 0) return;
-  const maxW = width - x - Math.min(width, height) * .04;
+  const maxW = Math.max(1, width - x - Math.min(width, height) * .04);
   const centerX = x + maxW / 2;
   ctx.save(); ctx.globalAlpha = alpha; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';
-  const fit = (text: string, weight: string, ideal: number) => { let size = ideal; ctx.font = `${weight} ${size}px Arial Black, Arial, sans-serif`; const w = ctx.measureText(text).width; if (w > maxW) { size = Math.max(10, size * maxW / w); ctx.font = `${weight} ${size}px Arial Black, Arial, sans-serif`; } return size; };
+  const fit = (text: string, weight: string, ideal: number) => {
+    // Fill the header after the crest without making wide-video text taller than the crest.
+    ctx.letterSpacing = '0px';
+    let size = ideal;
+    ctx.font = `${weight} ${size}px Arial Black, Arial, sans-serif`;
+    const naturalWidth = ctx.measureText(text).width;
+    if (naturalWidth > maxW) {
+      size *= maxW / naturalWidth;
+      ctx.font = `${weight} ${size}px Arial Black, Arial, sans-serif`;
+    }
+    ctx.letterSpacing = `${Math.max(0, maxW - ctx.measureText(text).width) / text.length}px`;
+    return size;
+  };
   const paint = (text: string, size: number, y: number) => {
     const g = ctx.createLinearGradient(0, y - size, 0, y);
     g.addColorStop(0, vibrant ? '#FFFAD8' : '#FFFFFF'); g.addColorStop(.45, vibrant ? '#FFD56B' : '#D2D8DE'); g.addColorStop(1, vibrant ? '#EB8728' : '#6E767F');
@@ -187,10 +199,10 @@ export function drawReelSchoolName(ctx: CanvasRenderingContext2D, time: number, 
     ctx.strokeStyle = vibrant ? '#48256D' : '#1B1F23'; ctx.lineWidth = Math.max(2, size * .16); ctx.strokeText(text, centerX, y);
     ctx.shadowColor = 'transparent'; ctx.fillStyle = g; ctx.fillText(text, centerX, y);
   };
-  const s1 = fit(SCHOOL_BRAND.name, '900', logoSize * .42);
-  const y1 = top + logoSize * .48;
+  const s1 = fit(SCHOOL_BRAND.name, '900', logoSize * .60);
+  const y1 = top + logoSize * .60;
   paint(SCHOOL_BRAND.name, s1, y1);
-  const s2 = fit('NURSERY AND PRIMARY SCHOOL', '800', s1 * .62);
+  const s2 = fit('NURSERY AND PRIMARY SCHOOL', '800', logoSize * .32);
   paint('NURSERY AND PRIMARY SCHOOL', s2, y1 + s2 * 1.35);
   ctx.restore();
 }
