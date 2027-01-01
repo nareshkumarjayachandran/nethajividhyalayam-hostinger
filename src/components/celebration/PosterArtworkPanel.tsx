@@ -37,7 +37,8 @@ interface PosterArtworkPanelProps {
   photoIncludesLogo?: boolean;
   photoIncludesTitle?: boolean;
   photoIncludesFooter?: boolean;
-  onPhotoBrandingChange?: (segment: "logo" | "title" | "footer", value: boolean) => void;
+  photoIncludesDateBadge?: boolean;
+  onPhotoBrandingChange?: (segment: "logo" | "title" | "footer" | "dateBadge", value: boolean) => void;
   formatId: BannerFormatId;
   posterLayout?: PosterLayoutId;
   onPromptChange: (value: string) => void;
@@ -74,6 +75,7 @@ const PosterArtworkPanel = ({
   photoIncludesLogo = false,
   photoIncludesTitle = false,
   photoIncludesFooter = false,
+  photoIncludesDateBadge = false,
   onPhotoBrandingChange,
   formatId,
   posterLayout = "classic",
@@ -102,6 +104,7 @@ const PosterArtworkPanel = ({
     { segment: "logo" as const, id: "cel-photo-includes-logo", label: "School logo", checked: photoIncludesLogo },
     { segment: "title" as const, id: "cel-photo-includes-title", label: "Title", checked: photoIncludesTitle },
     { segment: "footer" as const, id: "cel-photo-includes-footer", label: "Footer contacts", checked: photoIncludesFooter },
+    { segment: "dateBadge" as const, id: "cel-photo-includes-date-badge", label: "Date badge", checked: photoIncludesDateBadge },
   ];
 
   const handleOpenExternalTool = async (tool: { id: string; name: string }) => {
@@ -480,7 +483,7 @@ const PosterArtworkPanel = ({
               </Label>
             ))}
           </div>
-          <p className="text-[11px] text-muted-foreground leading-snug">Tick only the details already printed on your photo. Each box hides that added detail in previews, downloads and published posters. The date badge stays separate.</p>
+          <p className="text-[11px] text-muted-foreground leading-snug">Tick details already on your photo to hide duplicates. All three branding boxes checked = plain photo, without the template. Date badge is separate; tick it to hide the added corner date.</p>
         </div>
       )}
 

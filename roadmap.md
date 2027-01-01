@@ -1,3 +1,8 @@
+# Plain uploaded-photo posters
+- [x] Three branding boxes checked bypass all template layers; preserve the whole photo without cropping.
+- [x] Add an independent compact Date badge checkbox; retain existing date visibility and manual hides.
+- [x] Verify exact plain-photo pixels and date restoration in staff Studio, compact 577/390 layouts, 51 focused tests and clean compilation. Nothing published.
+
 # Hindu festival expansion
 - [x] Add Holi with verified 2026–2029 dates to Studio and daily broadcasting.
 - [x] Add 29 other sourced major annual Hindu festival entries for 2027; owner confirmed no monthly observances. Other years remain awaiting confirmation rather than guessed.

@@ -7,6 +7,7 @@ import {
   BANNER_FONTS,
   resolveCelebrationTheme,
   resolveBannerHiddenSegments,
+  usesPlainUploadedPhoto,
   SCHOOL_BRAND,
   type BannerDecorativeLine,
   type BannerFontId,
@@ -69,6 +70,7 @@ export type BannerCanvasDraft = Pick<
   | "photoIncludesLogo"
   | "photoIncludesTitle"
   | "photoIncludesFooter"
+  | "photoIncludesDateBadge"
   | "schoolNameText"
   | "schoolSubnameText"
   | "footerContactText"
@@ -561,6 +563,16 @@ export async function renderCelebrationBanner(
   ctx.shadowColor = "transparent";
   ctx.clearRect(0, 0, width, height);
   const boxes: BannerSegmentBox[] = [];
+
+  // Fully pre-designed uploads bypass every template path, preserving the whole photo.
+  if (bgPhoto && usesPlainUploadedPhoto(draft)) {
+    const scale = Math.min(width / bgPhoto.width, height / bgPhoto.height);
+    const photoWidth = bgPhoto.width * scale;
+    const photoHeight = bgPhoto.height * scale;
+    ctx.drawImage(bgPhoto, (width - photoWidth) / 2, (height - photoHeight) / 2, photoWidth, photoHeight);
+    drawDateBadge(ctx, draft, width, height, boxes);
+    return boxes;
+  }
 
   if (draft.posterLayout === "editorial") {
     renderEditorialPosterLayout(ctx, bgPhoto, emblem, draft, theme, width, height, isStory, isLandscape, boxes);
@@ -1651,7 +1663,7 @@ export async function downloadCelebrationBannerPng(
 }
 function drawDateBadge(ctx: CanvasRenderingContext2D, draft: BannerCanvasDraft, width: number, height: number, boxes: BannerSegmentBox[]) {
   const label = parseBadgeDate(draft.eventDate);
-  if (!label || draft.showDateBadge === false || draft.hiddenSegments?.dateBadge) return;
+  if (!label || draft.showDateBadge === false || resolveBannerHiddenSegments(draft).dateBadge) return;
   const scale = clampTextScale(draft.dateBadgeScale);
   const base = Math.min(width / 1080, height / 1080);
   const unit = base * scale * 0.8;

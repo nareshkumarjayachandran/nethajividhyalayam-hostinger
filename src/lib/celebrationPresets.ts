@@ -118,6 +118,7 @@ export interface CelebrationDraft {
   photoIncludesLogo?: boolean;
   photoIncludesTitle?: boolean;
   photoIncludesFooter?: boolean;
+  photoIncludesDateBadge?: boolean;
   schoolNameText?: string;
   schoolSubnameText?: string;
   footerContactText?: string;
@@ -146,7 +147,13 @@ export interface CelebrationDraft {
   decorativeLines?: BannerDecorativeLine[];
 }
 
-export function resolveBannerHiddenSegments(draft: Pick<CelebrationDraft, "hiddenSegments" | "photoAlreadyBranded" | "photoIncludesLogo" | "photoIncludesTitle" | "photoIncludesFooter" | "artworkMode" | "backgroundImageUrl">): HiddenBannerSegments {
+export function usesPlainUploadedPhoto(draft: Pick<CelebrationDraft, "photoAlreadyBranded" | "photoIncludesLogo" | "photoIncludesTitle" | "photoIncludesFooter" | "artworkMode" | "backgroundImageUrl">): boolean {
+  const legacy = draft.photoAlreadyBranded ?? false;
+  return draft.artworkMode === "upload" && Boolean(draft.backgroundImageUrl?.trim())
+    && (draft.photoIncludesLogo ?? legacy) && (draft.photoIncludesTitle ?? legacy) && (draft.photoIncludesFooter ?? legacy);
+}
+
+export function resolveBannerHiddenSegments(draft: Pick<CelebrationDraft, "hiddenSegments" | "photoAlreadyBranded" | "photoIncludesLogo" | "photoIncludesTitle" | "photoIncludesFooter" | "photoIncludesDateBadge" | "artworkMode" | "backgroundImageUrl">): HiddenBannerSegments {
   const hidden = draft.hiddenSegments ?? {};
   if (draft.artworkMode !== "upload" || !draft.backgroundImageUrl?.trim()) return hidden;
   const legacyBranding = draft.photoAlreadyBranded ?? false;
@@ -155,6 +162,7 @@ export function resolveBannerHiddenSegments(draft: Pick<CelebrationDraft, "hidde
     ...((draft.photoIncludesLogo ?? legacyBranding) ? { logo: true, schoolName: true } : {}),
     ...((draft.photoIncludesTitle ?? legacyBranding) ? { title: true, titleOccasion: true } : {}),
     ...((draft.photoIncludesFooter ?? legacyBranding) ? { footer: true } : {}),
+    ...(draft.photoIncludesDateBadge ? { dateBadge: true } : {}),
   };
 }
 

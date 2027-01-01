@@ -649,8 +649,9 @@ const CelebrationStudio = () => {
                 photoIncludesLogo={draft.photoIncludesLogo ?? draft.photoAlreadyBranded ?? false}
                 photoIncludesTitle={draft.photoIncludesTitle ?? draft.photoAlreadyBranded ?? false}
                 photoIncludesFooter={draft.photoIncludesFooter ?? draft.photoAlreadyBranded ?? false}
+                photoIncludesDateBadge={draft.photoIncludesDateBadge ?? false}
                 onPhotoBrandingChange={(segment, value) => updateField(
-                  segment === "logo" ? "photoIncludesLogo" : segment === "title" ? "photoIncludesTitle" : "photoIncludesFooter",
+                  segment === "logo" ? "photoIncludesLogo" : segment === "title" ? "photoIncludesTitle" : segment === "footer" ? "photoIncludesFooter" : "photoIncludesDateBadge",
                   value,
                 )}
                 formatId={formatId}

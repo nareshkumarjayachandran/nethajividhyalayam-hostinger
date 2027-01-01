@@ -14,9 +14,27 @@ import {
   resolveBannerFont,
   resolveBannerLines,
 } from "@/lib/celebrationCanvas";
-import { BANNER_FONTS, DEFAULT_DIVIDER_LINE, resolveCelebrationTheme, resolveBannerHiddenSegments } from "@/lib/celebrationPresets";
+import { BANNER_FONTS, DEFAULT_DIVIDER_LINE, resolveCelebrationTheme, resolveBannerHiddenSegments, usesPlainUploadedPhoto } from "@/lib/celebrationPresets";
 
 describe("Celebration banner framing & text scaling", () => {
+  it.each(["logo", "title", "footer"])("requires the %s checkbox for plain-photo output", segment => {
+    const draft = { artworkMode: "upload" as const, backgroundImageUrl: "blob:poster", photoIncludesLogo: true, photoIncludesTitle: true, photoIncludesFooter: true };
+    expect(usesPlainUploadedPhoto(draft)).toBe(true);
+    const key = segment === "logo" ? "photoIncludesLogo" : segment === "title" ? "photoIncludesTitle" : "photoIncludesFooter";
+    expect(usesPlainUploadedPhoto({ ...draft, [key]: false })).toBe(false);
+  });
+  it("never strips templates from AI, graphic or missing-photo drafts", () => {
+    const draft = { photoAlreadyBranded: true, backgroundImageUrl: "blob:poster" };
+    expect(usesPlainUploadedPhoto({ ...draft, artworkMode: "upload" })).toBe(true);
+    for (const artworkMode of ["ai", "graphic"] as const) expect(usesPlainUploadedPhoto({ ...draft, artworkMode })).toBe(false);
+    expect(usesPlainUploadedPhoto({ ...draft, artworkMode: "upload", backgroundImageUrl: undefined })).toBe(false);
+  });
+  it("hides the uploaded-photo date badge independently and preserves manual hiding", () => {
+    const draft = { artworkMode: "upload" as const, backgroundImageUrl: "blob:poster", photoIncludesDateBadge: true };
+    expect(resolveBannerHiddenSegments(draft)).toEqual({ dateBadge: true });
+    expect(resolveBannerHiddenSegments({ ...draft, photoIncludesDateBadge: false })).toEqual({});
+    expect(resolveBannerHiddenSegments({ ...draft, photoIncludesDateBadge: false, hiddenSegments: { dateBadge: true } })).toEqual({ dateBadge: true });
+  });
   it("keeps the former all-in-one branded-photo setting compatible", () => {
     const draft = { artworkMode: "upload" as const, backgroundImageUrl: "blob:poster", photoAlreadyBranded: true, hiddenSegments: { greeting: true, footer: false, dateBadge: false } };
     expect(resolveBannerHiddenSegments(draft)).toEqual({ greeting: true, footer: true, dateBadge: false, logo: true, schoolName: true, title: true, titleOccasion: true });
