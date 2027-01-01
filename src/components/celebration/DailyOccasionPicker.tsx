@@ -87,7 +87,7 @@ export default function DailyOccasionPicker({onPick,onYearChange,selectedYear}:{
       Browse annual calendar ({annualOccasionsForYear(Number(year)).length} dated entries)
     </summary>
     <div className="space-y-3 pt-3">
-      <p className="text-xs text-muted-foreground">Festival dates are for {year}, Chennai / Tamil Nadu (50-year Panchangam schedule, 2026–2075). Eid dates are subject to moon sighting.</p>
+      <p className="text-xs text-muted-foreground">Festival dates are for {year}, Chennai / Tamil Nadu. Core festivals use the 2026–2075 Panchangam schedule; additional annual festivals appear only for sourced years. Unconfirmed dates remain in Presets as awaiting confirmation. Eid dates are subject to moon sighting.</p>
       <Input aria-label="Search annual occasions" placeholder="Search leader, occasion, month or MM-DD" value={search} onChange={e=>setSearch(e.target.value)}/>
       <div className="max-h-64 overflow-y-auto divide-y divide-border">
         {catalog.map(o => {

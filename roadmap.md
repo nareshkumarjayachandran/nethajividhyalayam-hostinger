@@ -1,7 +1,14 @@
+# Hindu festival expansion
+- [x] Add Holi with verified 2026–2029 dates to Studio and daily broadcasting.
+- [x] Add 29 other sourced major annual Hindu festival entries for 2027; owner confirmed no monthly observances. Other years remain awaiting confirmation rather than guessed.
+- [x] Correct the conflicting 2027 Hanuman Jayanti date to sourced April 20.
+- [x] Verify all 30 additions in the signed-in calendar, Holi selection on desktop/phone, 481 regression tests, clean build and deployed read-only Holi/Rama Navami/Onam previews; no posts sent.
+- Coverage: 2027 dates for all 30 additions; Holi also verified for 2026, 2028 and 2029. This is a major annual festival catalog, not every local temple festival; monthly observances excluded by owner choice.
+
 # New Year and major school occasion audit
 - [x] Add five sourced missing fixed-date occasions; check major Indian/school days across all months.
 - [x] Verify all five selections and New Year poster title on desktop/phone, 413 regression tests, clean build, and deployed automation/diagnostics; live read-only January 1 preview selects New Year. No posts sent.
-- Audit scope: major fixed Indian/school days and existing year-specific Tamil festival tests; not an exhaustive world-holiday calendar. Holi, Good Friday and Easter are not in this shared catalog; year-specific dates were not guessed or added.
+- Audit scope: major fixed Indian/school days and existing year-specific Tamil festival tests; not an exhaustive world-holiday calendar. Good Friday and Easter remain outside this catalog.
 
 # Real Daily Auto-Broadcast test delivery
 - [x] Add an explicitly confirmed Facebook/Instagram test-send using the daily poster flow and separate duplicate-safe history.

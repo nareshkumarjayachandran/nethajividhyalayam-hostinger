@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { festivalDateForYear, festivalDateLabel, festivalDefinitionById, FESTIVAL_DEFINITIONS, FESTIVAL_YEAR_RANGE } from '../../supabase/functions/_shared/festivalDates';
+import { festivalDateForYear, festivalDateLabel, festivalDefinitionById, FESTIVAL_DEFINITIONS, PANCHANGAM_FESTIVAL_DEFINITIONS, FESTIVAL_YEAR_RANGE } from '../../supabase/functions/_shared/festivalDates';
 import { annualOccasionsForYear, occasionsForDate, dailyPosterContent } from '@/lib/dailyCelebrations';
 import { CELEBRATION_PRESETS, draftFromPreset, draftForFestivalYear, filterAndSortPresets, presetShortDateForYear } from '@/lib/celebrationPresets';
 
@@ -42,7 +42,7 @@ describe('Year-specific festival dates', () => {
   it('calculates Chennai lunar and solar festival dates for all 50 years (2026–2075)', () => {
     expect(FESTIVAL_YEAR_RANGE).toEqual({ start: 2026, end: 2075 });
     for (let year = 2026; year <= 2075; year++) {
-      for (const festival of FESTIVAL_DEFINITIONS) {
+      for (const festival of PANCHANGAM_FESTIVAL_DEFINITIONS) {
         const entry = festivalDateForYear(festival.id, year);
         expect(entry?.date).toMatch(new RegExp(`^${year}-\\d{2}-\\d{2}$`));
       }

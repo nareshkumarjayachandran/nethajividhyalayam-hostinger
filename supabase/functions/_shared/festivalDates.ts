@@ -1,5 +1,5 @@
 // Festival dates are Chennai civil dates. Never extrapolate a lunar date to another year.
-export const FESTIVAL_DEFINITIONS = [
+export const PANCHANGAM_FESTIVAL_DEFINITIONS = [
   { id: 'pongal', title: 'Thai Pongal', calendar: 'Tamil solar', panchangam: 'Thai 1 • Makara Sankranti (Uttarayanam)' },
   { id: 'bhogi', title: 'Bhogi', calendar: 'Tamil solar', panchangam: 'Margazhi Last Day • Harvest Eve' },
   { id: 'mattu-pongal', title: 'Mattu Pongal / Thiruvalluvar Day', calendar: 'Tamil solar', panchangam: 'Thai 2 • Thiruvalluvar Day' },
@@ -22,9 +22,47 @@ export const FESTIVAL_DEFINITIONS = [
   { id: 'karthigai-deepam', title: 'Karthigai Deepam', calendar: 'Panchangam lunar', panchangam: 'Karthigai Month • Krittikai Nakshatra & Pournami' },
   { id: 'hanuman-jayanti', title: 'Hanuman Jayanti', calendar: 'Panchangam lunar', panchangam: 'Chaitra Shukla Purnima • Full Moon' },
 ] as const;
+// Keep the positional 50-year schedule tied to its original identities.
+// Additional festivals require an independently sourced date for each year.
+export const ADDITIONAL_HINDU_FESTIVALS = [
+  { id: 'holi', title: 'Holi', panchangam: 'Festival of Colours • Phalguna / Chaitra' },
+  { id: 'holika-dahan', title: 'Holika Dahan', panchangam: 'Phalguna Purnima • Holi Eve' },
+  { id: 'lohri', title: 'Lohri', panchangam: 'North Indian Harvest Celebration' },
+  { id: 'makara-sankranti', title: 'Makara Sankranti', panchangam: 'Makara Solar Ingress • Harvest Gratitude' },
+  { id: 'vasant-panchami', title: 'Vasant Panchami', panchangam: 'Magha Shukla Panchami • Saraswati Worship' },
+  { id: 'ratha-saptami', title: 'Ratha Saptami', panchangam: 'Magha Shukla Saptami • Surya Worship' },
+  { id: 'masi-magam', title: 'Masi Magam', panchangam: 'Masi Month • Magam Nakshatra' },
+  { id: 'karadaiyan-nombu', title: 'Karadaiyan Nombu', panchangam: 'Masi / Panguni Transition • Tamil Tradition' },
+  { id: 'ugadi', title: 'Ugadi', panchangam: 'Chaitra Shukla Pratipada • Telugu / Kannada New Year' },
+  { id: 'gudi-padwa', title: 'Gudi Padwa', panchangam: 'Chaitra Shukla Pratipada • Marathi New Year' },
+  { id: 'chaitra-navratri', title: 'Chaitra Navratri Begins', panchangam: 'Chaitra Shukla Pratipada • Spring Navratri' },
+  { id: 'rama-navami', title: 'Rama Navami', panchangam: 'Chaitra Shukla Navami • Sri Rama' },
+  { id: 'vishu', title: 'Vishu', panchangam: 'Kerala Solar New Year • Vishukkani' },
+  { id: 'akshaya-tritiya', title: 'Akshaya Tritiya', panchangam: 'Vaishakha Shukla Tritiya • Generosity & New Beginnings' },
+  { id: 'sankara-jayanti', title: 'Adi Shankara Jayanti', panchangam: 'Vaishakha Shukla Panchami • Knowledge & Wisdom' },
+  { id: 'ramanuja-jayanti', title: 'Ramanuja Jayanti', panchangam: 'Chithirai Month • Thiruvathirai Nakshatra' },
+  { id: 'vaikasi-visakam', title: 'Vaikasi Visakam', panchangam: 'Vaikasi Month • Visakam Nakshatra' },
+  { id: 'ratha-yatra', title: 'Jagannath Ratha Yatra', panchangam: 'Ashadha Shukla Dwitiya • Chariot Festival' },
+  { id: 'aadi-perukku', title: 'Aadi Perukku', panchangam: 'Aadi 18 • Gratitude for Water & Nature' },
+  { id: 'andal-jayanti', title: 'Andal Jayanti (Aadi Pooram)', panchangam: 'Aadi Month • Pooram Nakshatra' },
+  { id: 'nag-panchami', title: 'Nag Panchami', panchangam: 'Shravana Shukla Panchami • Traditional Worship' },
+  { id: 'varalakshmi-vratam', title: 'Varalakshmi Vratam', panchangam: 'Shravana Friday • Lakshmi Worship' },
+  { id: 'onam', title: 'Onam (Thiruvonam)', panchangam: 'Chingam Month • Thiruvonam Nakshatra' },
+  { id: 'mahalaya-amavasai', title: 'Mahalaya Amavasai', panchangam: 'Purattasi Amavasai • Remembering Ancestors' },
+  { id: 'dhanteras', title: 'Dhanteras', panchangam: 'Kartika Krishna Trayodashi • Dhanvantari Worship' },
+  { id: 'lakshmi-puja', title: 'Lakshmi Puja (Diwali)', panchangam: 'Kartika Amavasya • Northern Diwali Tradition' },
+  { id: 'govardhan-puja', title: 'Govardhan Puja', panchangam: 'Kartika Shukla Pratipada • Annakut' },
+  { id: 'bhai-dooj', title: 'Bhai Dooj', panchangam: 'Kartika Shukla Dwitiya • Sibling Bonds' },
+  { id: 'kanda-sashti', title: 'Kanda Sashti (Soora Samharam)', panchangam: 'Aippasi Shukla Sashti • Murugan Festival' },
+  { id: 'chhath-puja', title: 'Chhath Puja', panchangam: 'Kartika Shukla Shashthi • Sun & Nature' },
+] as const;
+export const FESTIVAL_DEFINITIONS = [
+  ...PANCHANGAM_FESTIVAL_DEFINITIONS,
+  ...ADDITIONAL_HINDU_FESTIVALS.map(f => ({ ...f, calendar: 'Annual Hindu festival • year-specific date' })),
+] as const;
 export const FESTIVAL_YEAR_RANGE = { start: 2026, end: 2075 } as const;
 export interface FestivalDate { date: string; source: string; status: 'verified' | 'computed' | 'tentative' }
-const FESTIVAL_INDEX: Record<string, number> = Object.fromEntries(FESTIVAL_DEFINITIONS.map((f, i) => [f.id, i]));
+const FESTIVAL_INDEX: Record<string, number> = Object.fromEntries(PANCHANGAM_FESTIVAL_DEFINITIONS.map((f, i) => [f.id, i]));
 // 50-year Chennai Panchangam astronomical schedule (2026–2075), matching FESTIVAL_DEFINITIONS order.
 const COMPUTED_FESTIVAL_DATES_50Y: Record<number, readonly string[]> = {
   2026: ["01-14","01-13","01-15","01-16","04-14","09-14","02-15","09-04","10-11","10-19","10-20","11-08","07-29","03-21","05-28","02-01","04-01","05-01","08-28","11-24","04-02"],
@@ -80,6 +118,7 @@ const COMPUTED_FESTIVAL_DATES_50Y: Record<number, readonly string[]> = {
 };
 export const VERIFIED_FESTIVAL_DATES: Record<number, Record<string, FestivalDate>> = {
   "2026": {
+    "holi": { "date": "2026-03-04", "source": "https://www.drikpanchang.com/hindu-festivals/holi/holi.html", "status": "verified" },
     "vinayaka-chaturthi": {
       "date": "2026-09-14",
       "source": "https://www.stationeryprinting.tn.gov.in/extraordinary/2025/721_Ex_II_1_2025.pdf",
@@ -162,6 +201,8 @@ export const VERIFIED_FESTIVAL_DATES: Record<number, Record<string, FestivalDate
     }
   },
   "2027": {
+    "holi": { "date": "2027-03-22", "source": "https://www.drikpanchang.com/hindu-festivals/holi/holi.html", "status": "verified" },
+    "hanuman-jayanti": { "date": "2027-04-20", "source": "https://www.drikpanchang.com/calendars/hindu/hinducalendar.html?year=2027", "status": "verified" },
     "vinayaka-chaturthi": {
       "date": "2027-09-04",
       "source": "https://www.stationeryprinting.tn.gov.in/extraordinary/2026/437_Ex_II_1_2026.pdf",
@@ -239,6 +280,7 @@ export const VERIFIED_FESTIVAL_DATES: Record<number, Record<string, FestivalDate
     }
   },
   "2028": {
+    "holi": { "date": "2028-03-11", "source": "https://www.drikpanchang.com/hindu-festivals/holi/holi.html", "status": "verified" },
     "vinayaka-chaturthi": {
       "date": "2028-08-23",
       "source": "https://www.kalyanaveedu.in/en/festivals/vinayagar-chaturthi",
@@ -305,6 +347,46 @@ export const VERIFIED_FESTIVAL_DATES: Record<number, Record<string, FestivalDate
       "status": "verified"
     }
   }
+};
+// Source-backed expansion for 2027; unknown years deliberately remain unresolved.
+const TAMIL_2027_SOURCE = 'https://www.drikpanchang.com/tamil/tamil-calendar.html?geoname-id=1264527&year=2027';
+const DIWALI_2027_SOURCE = 'https://www.drikpanchang.com/diwali/diwali-puja-calendar.html?geoname-id=1264527';
+const ADDITIONAL_2027_DATES: [string, string, string][] = [
+  ['holika-dahan', '03-21', 'https://www.drikpanchang.com/festivals/holi/festivals-holika-dahan-timings.html?geoname-id=1264527&year=2027'],
+  ['lohri', '01-14', 'https://www.opensanatan.com/calendar/2027/chennai'],
+  ['makara-sankranti', '01-15', 'https://www.drikpanchang.com/calendars/hindu/hinducalendar.html?year=2027'],
+  ['vasant-panchami', '02-11', 'https://www.drikpanchang.com/festivals/vasant-panchami/vasant-panchami-puja-date-time.html?geoname-id=1264527&year=2027'],
+  ['ratha-saptami', '02-13', TAMIL_2027_SOURCE],
+  ['masi-magam', '02-20', TAMIL_2027_SOURCE],
+  ['karadaiyan-nombu', '03-15', TAMIL_2027_SOURCE],
+  ['ugadi', '04-07', TAMIL_2027_SOURCE],
+  ['gudi-padwa', '04-07', 'https://www.drikpanchang.com/calendars/hindu/hinducalendar.html?year=2027'],
+  ['chaitra-navratri', '04-07', 'https://www.drikpanchang.com/calendars/hindu/hinducalendar.html?year=2027'],
+  ['rama-navami', '04-15', TAMIL_2027_SOURCE],
+  ['vishu', '04-15', TAMIL_2027_SOURCE],
+  ['akshaya-tritiya', '05-09', TAMIL_2027_SOURCE],
+  ['sankara-jayanti', '05-10', TAMIL_2027_SOURCE],
+  ['ramanuja-jayanti', '05-10', TAMIL_2027_SOURCE],
+  ['vaikasi-visakam', '05-20', TAMIL_2027_SOURCE],
+  ['ratha-yatra', '07-05', 'https://shivpanchang.com/festival/jagannath-rath-yatra/2027/chennai'],
+  ['aadi-perukku', '08-03', TAMIL_2027_SOURCE],
+  ['andal-jayanti', '08-05', TAMIL_2027_SOURCE],
+  ['nag-panchami', '08-06', 'https://www.mypanchang.com/naagpanchami/chennai'],
+  ['varalakshmi-vratam', '08-13', TAMIL_2027_SOURCE],
+  ['onam', '09-12', TAMIL_2027_SOURCE],
+  ['mahalaya-amavasai', '09-29', TAMIL_2027_SOURCE],
+  ['dhanteras', '10-27', DIWALI_2027_SOURCE],
+  ['lakshmi-puja', '10-29', DIWALI_2027_SOURCE],
+  ['govardhan-puja', '10-30', 'https://www.drikpanchang.com/festivals/govardhan-puja/govardhan-puja-date-time.html?geoname-id=1264527&year=2027'],
+  ['bhai-dooj', '10-31', DIWALI_2027_SOURCE],
+  ['kanda-sashti', '11-04', 'https://www.drikpanchang.com/vrats/skanda-sashti-dates.html?year=2027'],
+  ['chhath-puja', '11-04', 'https://www.drikpanchang.com/festivals/chhath-puja/chhath-puja-date-time.html?geoname-id=1264527&year=2027'],
+];
+for (const [id, monthDay, source] of ADDITIONAL_2027_DATES) {
+  VERIFIED_FESTIVAL_DATES[2027][id] = { date: `2027-${monthDay}`, source, status: 'verified' };
+}
+VERIFIED_FESTIVAL_DATES[2029] = {
+  holi: { date: '2029-03-01', source: 'https://www.drikpanchang.com/hindu-festivals/holi/holi.html', status: 'verified' },
 };
 export function festivalDateForYear(id: string, year: number): FestivalDate | undefined {
   if (!Number.isInteger(year) || year < 1900 || year > 2200) return undefined;

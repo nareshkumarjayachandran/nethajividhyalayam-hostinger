@@ -1,4 +1,4 @@
-import { festivalDateForYear, festivalDateLabel, FESTIVAL_DEFINITIONS } from '../../supabase/functions/_shared/festivalDates';
+import { festivalDateForYear, festivalDateLabel, FESTIVAL_DEFINITIONS, ADDITIONAL_HINDU_FESTIVALS } from '../../supabase/functions/_shared/festivalDates';
 import {
   BANNER_FONTS,
   BANNER_FONT_GROUPS,
@@ -690,6 +690,14 @@ for (const [id, label, subtitle, tamilGreeting, themeId, scene] of additionalFes
 }
 
 const LUNAR_FESTIVAL_IDS = new Set<string>(FESTIVAL_DEFINITIONS.map((f) => f.id));
+for (const festival of ADDITIONAL_HINDU_FESTIVALS) {
+  CELEBRATION_PRESETS.push({ id: festival.id, label: festival.title, category: 'festivals', themeId: 'saffron-maroon',
+    title: `Happy ${festival.title}`, subtitle: festival.panchangam,
+    greeting: `Wishing our school families a joyful ${festival.title}, filled with kindness, peace and togetherness.`,
+    tamilGreeting: 'இனிய திருநாள் நல்வாழ்த்துக்கள்!', eventDate: '', eventTime: '', location: 'Nethaji Vidhyalayam Family',
+    hashtags: `#${festival.id.replace(/-/g, '')} #NethajiVidhyalayam #Kovilambakkam`,
+    aiPrompt: `Culturally respectful Indian festival artwork for ${festival.title}: ${festival.panchangam}. Warm festive colours, traditional decorations, clear composition, no lettering or logos.` });
+}
 const FIXED_PRESET_MONTH_DAY: Record<string, string> = {
   'republic-day': '01-26', 'independence-day': '08-15', christmas: '12-25',
   'international-yoga-day': '06-21', 'international-chess-day': '07-20',
