@@ -1,3 +1,8 @@
+# New Year and major school occasion audit
+- [x] Add five sourced missing fixed-date occasions; check major Indian/school days across all months.
+- [x] Verify all five selections and New Year poster title on desktop/phone, 413 regression tests, clean build, and deployed automation/diagnostics; live read-only January 1 preview selects New Year. No posts sent.
+- Audit scope: major fixed Indian/school days and existing year-specific Tamil festival tests; not an exhaustive world-holiday calendar. Holi, Good Friday and Easter are not in this shared catalog; year-specific dates were not guessed or added.
+
 # Real Daily Auto-Broadcast test delivery
 - [x] Add an explicitly confirmed Facebook/Instagram test-send using the daily poster flow and separate duplicate-safe history.
 - [x] Real test: Instagram published; Facebook rejected the saved Page access with code 200. Separate Test history persists after reload, identical request does not send again, missing confirmation/unsigned calls are rejected, and schedule/daily claims/photo queue/Home/Events stay unchanged. Desktop/tablet/phone checks pass.

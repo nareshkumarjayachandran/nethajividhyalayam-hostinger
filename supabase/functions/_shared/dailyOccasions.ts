@@ -59,6 +59,7 @@ const leaderRows: [string,string,string,string?][] = [
 // for weekday-based observances or Vesak (which requires a confirmed lunar date).
 type DayRow = [monthDay: string, title: string, source?: string, recurrence?: AnnualWeekday | null, endMonthDay?: string];
 const dayRows: DayRow[] = [
+ ["01-10","World Hindi Day","https://mea.gov.in/press-releases.htm?dtl%2F22721%2FWorld+Hindi+Day+2014="],
  ["01-04","World Braille Day","https://www.un.org/en/observances/braille-day"],
  ["01-12","National Youth Day"],
  ["01-15","Indian Army Day","https://newindiasamachar.pib.gov.in/WriteReadData/Magazine/2024/Jan/M202401011.pdf"],
@@ -112,6 +113,7 @@ const dayRows: DayRow[] = [
  ["03-30","International Day of Zero Waste","https://www.un.org/en/observances/zero-waste-day"],
  ["04-01","International Girls in ICT Day","https://www.itu.int/women-and-girls/girls-in-ict/",{"month":4,"weekday":4,"occurrence":4}],
  ["04-02","World Autism Awareness Day","https://www.un.org/en/observances/autism-day"],
+ ["04-02","International Children’s Book Day","https://www.ibby.org/awards-activities/activities/international-childrens-book-day"],
  ["04-04","International Day for Mine Awareness and Assistance in Mine Action","https://www.un.org/en/observances/mine-awareness-day"],
  ["04-05","International Day of Conscience","https://www.un.org/en/observances/conscience-day"],
  ["04-05","National Maritime Day (India)","https://www.pib.gov.in/PressReleasePage.aspx?PRID=2249300"],
@@ -185,6 +187,7 @@ const dayRows: DayRow[] = [
  ["06-17","World Day to Combat Desertification and Drought","https://www.un.org/en/observances/desertification-day"],
  ["06-18","International Day for Countering Hate Speech","https://www.un.org/en/observances/countering-hate-speech"],
  ["06-18","Sustainable Gastronomy Day","https://www.fao.org/sustainable-gastronomy-day/en"],
+ ["06-19","National Reading Day (India)","https://www.pib.gov.in/newsite/PrintRelease.aspx?lang=2&reg=48&relid=180048"],
  ["06-19","International Day for the Elimination of Sexual Violence in Conflict","https://www.un.org/en/observances/end-sexual-violence-in-conflict-day"],
  ["06-20","World Refugee Day","https://www.un.org/en/observances/refugee-day"],
  ["06-21","International Day of Yoga","https://www.un.org/en/observances/yoga-day"],
@@ -368,12 +371,14 @@ const indianLeaderPages = new Set([
  'C._V._Raman','Birsa_Munda','Lachit_Borphukan','Jagadish_Chandra_Bose','Rajendra_Prasad','Khudiram_Bose',
  'Srinivasa_Ramanujan','Atal_Bihari_Vajpayee',
 ]);
-const isIndianDay = (title: string) => /\bIndia(?:n)?\b|^National\b|^Armed Forces Flag Day/.test(title);
+const isIndianDay = (title: string) => /\bIndia(?:n)?\b|^National\b|^Armed Forces Flag Day|^World Hindi Day$/.test(title);
 const occasionPriority = (o: DailyOccasion) => o.category === 'festivals' || o.category === 'lunar' ? 0 : o.indian || (o.category === 'global' && isIndianDay(o.title)) ? 1 : o.category === 'daily' ? 3 : 2;
 export function orderDailyOccasions(occasions: DailyOccasion[]): DailyOccasion[] {
  return [...occasions].sort((a,b) => occasionPriority(a)-occasionPriority(b) || a.title.localeCompare(b.title));
 }
 export const DAILY_OCCASIONS: DailyOccasion[] = [
+ {id:'new-years-day',monthDay:'01-01',title:'New Year’s Day',category:'festivals',description:'Happy New Year! Nethaji Vidhyalayam welcomes a new year of joyful learning, kindness and bright beginnings.',source:'https://www.timeanddate.com/holidays/common/new-year-day'},
+ {id:'gandhi-jayanti',monthDay:'10-02',title:'Gandhi Jayanti',category:'festivals',indian:true,description:'Honouring Mahatma Gandhi through truth, non-violence, kindness and service at Nethaji Vidhyalayam.',source:'https://www.pib.gov.in/PressReleasePage.aspx?PRID=2173476&lang=2&reg=48'},
  ...leaderRows.map(([monthDay,name,anniversary,page])=>({id:slug(`${monthDay}-${name}-${anniversary}`),monthDay,title:`${name} — ${anniversary}`,category:'leaders' as const,indian:indianLeaderPages.has(page ?? ''),description:`Honouring ${name}; inspiring young minds to learn, serve and contribute with integrity.`,source:`https://en.wikipedia.org/wiki/${page}`})),
  ...dayRows.map(([monthDay,title,source,recurrence,endMonthDay])=>({id:slug(`${monthDay}-${title}`),monthDay,title,category:'global' as const,description:`Learning together through ${title}, with kindness, curiosity and respect for everyone.`,source:source ?? `https://en.wikipedia.org/wiki/${title.replace(/ /g,'_')}`, ...(recurrence ? {recurrence} : {}), ...(endMonthDay ? {endMonthDay} : {})})),
  ...[['01-26','Republic Day'],['08-15','Independence Day'],['12-25','Christmas']].map(([monthDay,title])=>({id:slug(title),monthDay,title,category:'festivals' as const,description:`Nethaji Vidhyalayam joins in the spirit of ${title}, nurturing unity, joy and respect.`,source:`https://en.wikipedia.org/wiki/${title.replace(/ /g,'_')}`})),
