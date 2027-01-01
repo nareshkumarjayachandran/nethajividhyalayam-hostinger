@@ -113,7 +113,7 @@ describe('Artwork mode choices', () => {
     const onChange = vi.fn();
     const props = { title: 'School Day', aiPrompt: '', formatId: 'square' as const, artworkMode: 'upload' as const, onArtworkModeChange: vi.fn(), onPromptChange: vi.fn(), onImageChange: vi.fn(), onPhotoAlreadyBrandedChange: onChange };
     const { rerender } = render(<PosterArtworkPanel {...props} />);
-    const checkbox = screen.getByRole('checkbox', { name: 'Photo already includes the school logo and title' });
+    const checkbox = screen.getByRole('checkbox', { name: 'Photo already includes the school logo, title & footer contacts' });
     expect(checkbox).not.toBeChecked();
     fireEvent.click(checkbox);
     expect(onChange).toHaveBeenLastCalledWith(true);
@@ -124,7 +124,7 @@ describe('Artwork mode choices', () => {
     expect(invoke).not.toHaveBeenCalled();
     expect(props.onImageChange).not.toHaveBeenCalled();
     rerender(<PosterArtworkPanel {...props} artworkMode="graphic" photoAlreadyBranded />);
-    expect(screen.queryByRole('checkbox', { name: 'Photo already includes the school logo and title' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('checkbox', { name: 'Photo already includes the school logo, title & footer contacts' })).not.toBeInTheDocument();
   });
   it('defaults to Classic Graphic Banner without an Auto switch inside Generate AI Photo', () => {
     const onMode=vi.fn();

@@ -461,12 +461,12 @@ const PosterArtworkPanel = ({
       </div>
 
       {artworkMode === "upload" && onPhotoAlreadyBrandedChange && (
-        <div className="space-y-1.5">
-          <Label htmlFor="cel-photo-already-branded" className="flex items-start gap-2 text-sm leading-snug">
-            <Checkbox id="cel-photo-already-branded" className="mt-0.5" checked={photoAlreadyBranded} onCheckedChange={(value) => onPhotoAlreadyBrandedChange(value === true)} />
-            Photo already includes the school logo and title
+        <div className="space-y-1">
+          <Label htmlFor="cel-photo-already-branded" className="studio-branded-chip" data-checked={photoAlreadyBranded || undefined}>
+            <Checkbox id="cel-photo-already-branded" className="studio-branded-check" checked={photoAlreadyBranded} onCheckedChange={(value) => onPhotoAlreadyBrandedChange(value === true)} />
+            Photo already includes the school logo, title &amp; footer contacts
           </Label>
-          <p className="text-xs text-muted-foreground">Hides the added logo, school name and occasion title on uploaded photos, including downloads and published posters. Uncheck to restore them. Date and contact controls stay independent.</p>
+          <p className="text-[11px] text-muted-foreground leading-snug">Hides the added logo, school name, occasion title and contact strip on uploaded photos, including downloads and published posters. Uncheck to restore them. The date badge stays independent.</p>
         </div>
       )}
 

@@ -17,9 +17,9 @@ import {
 import { BANNER_FONTS, DEFAULT_DIVIDER_LINE, resolveCelebrationTheme, resolveBannerHiddenSegments } from "@/lib/celebrationPresets";
 
 describe("Celebration banner framing & text scaling", () => {
-  it("hides only duplicate logo, school name and title for already-branded uploaded photos", () => {
+  it("hides duplicate logo, school name, title and contact strip for already-branded uploaded photos", () => {
     const draft = { artworkMode: "upload" as const, backgroundImageUrl: "blob:poster", photoAlreadyBranded: true, hiddenSegments: { greeting: true, footer: false, dateBadge: false } };
-    expect(resolveBannerHiddenSegments(draft)).toEqual({ greeting: true, footer: false, dateBadge: false, logo: true, schoolName: true, title: true, titleOccasion: true });
+    expect(resolveBannerHiddenSegments(draft)).toEqual({ greeting: true, footer: true, dateBadge: false, logo: true, schoolName: true, title: true, titleOccasion: true });
     expect(draft.hiddenSegments).toEqual({ greeting: true, footer: false, dateBadge: false });
     expect(resolveBannerHiddenSegments({ ...draft, photoAlreadyBranded: false })).toEqual(draft.hiddenSegments);
   });

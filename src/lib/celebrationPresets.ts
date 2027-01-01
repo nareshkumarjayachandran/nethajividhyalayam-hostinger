@@ -146,7 +146,7 @@ export interface CelebrationDraft {
 export function resolveBannerHiddenSegments(draft: Pick<CelebrationDraft, "hiddenSegments" | "photoAlreadyBranded" | "artworkMode" | "backgroundImageUrl">): HiddenBannerSegments {
   const hidden = draft.hiddenSegments ?? {};
   if (!draft.photoAlreadyBranded || draft.artworkMode !== "upload" || !draft.backgroundImageUrl?.trim()) return hidden;
-  return { ...hidden, logo: true, schoolName: true, title: true, titleOccasion: true };
+  return { ...hidden, logo: true, schoolName: true, title: true, titleOccasion: true, footer: true };
 }
 
 export const BANNER_COLOR_SWATCHES = [
