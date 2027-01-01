@@ -1616,7 +1616,12 @@
   40% { transform: translateY(-1px) rotate(8deg); }
 }
 
-/* Compact "photo already branded" toggle. Unlayered so it beats Tailwind utilities. */
+/* Compact independent "photo already branded" toggles. Unlayered so they beat Tailwind utilities. */
+.celebration-workspace .studio-branded-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .375rem;
+}
 .celebration-workspace .studio-branded-chip {
   display: inline-flex;
   align-items: center;

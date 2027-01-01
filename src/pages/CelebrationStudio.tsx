@@ -646,8 +646,13 @@ const CelebrationStudio = () => {
                 })}
                 aiPrompt={draft.aiPrompt}
                 backgroundImageUrl={draft.backgroundImageUrl}
-                photoAlreadyBranded={draft.photoAlreadyBranded ?? false}
-                onPhotoAlreadyBrandedChange={(val) => updateField("photoAlreadyBranded", val)}
+                photoIncludesLogo={draft.photoIncludesLogo ?? draft.photoAlreadyBranded ?? false}
+                photoIncludesTitle={draft.photoIncludesTitle ?? draft.photoAlreadyBranded ?? false}
+                photoIncludesFooter={draft.photoIncludesFooter ?? draft.photoAlreadyBranded ?? false}
+                onPhotoBrandingChange={(segment, value) => updateField(
+                  segment === "logo" ? "photoIncludesLogo" : segment === "title" ? "photoIncludesTitle" : "photoIncludesFooter",
+                  value,
+                )}
                 formatId={formatId}
                 onPromptChange={(val) => updateField("aiPrompt", val)}
                 onImageChange={(val) =>

@@ -34,8 +34,10 @@ interface PosterArtworkPanelProps {
   preferenceError?: boolean;
   aiPrompt: string;
   backgroundImageUrl?: string;
-  photoAlreadyBranded?: boolean;
-  onPhotoAlreadyBrandedChange?: (value: boolean) => void;
+  photoIncludesLogo?: boolean;
+  photoIncludesTitle?: boolean;
+  photoIncludesFooter?: boolean;
+  onPhotoBrandingChange?: (segment: "logo" | "title" | "footer", value: boolean) => void;
   formatId: BannerFormatId;
   posterLayout?: PosterLayoutId;
   onPromptChange: (value: string) => void;
@@ -69,8 +71,10 @@ const PosterArtworkPanel = ({
   preferenceError = false,
   aiPrompt,
   backgroundImageUrl,
-  photoAlreadyBranded = false,
-  onPhotoAlreadyBrandedChange,
+  photoIncludesLogo = false,
+  photoIncludesTitle = false,
+  photoIncludesFooter = false,
+  onPhotoBrandingChange,
   formatId,
   posterLayout = "classic",
   onPromptChange,
@@ -94,6 +98,11 @@ const PosterArtworkPanel = ({
   const [includeFooter, setIncludeFooter] = useState(true);
   const [manualCopyPrompt, setManualCopyPrompt] = useState("");
   const selectedTool = EXTERNAL_ARTWORK_TOOLS.find((tool) => tool.id === externalToolId) ?? EXTERNAL_ARTWORK_TOOLS[0];
+  const photoBrandingOptions = [
+    { segment: "logo" as const, id: "cel-photo-includes-logo", label: "School logo", checked: photoIncludesLogo },
+    { segment: "title" as const, id: "cel-photo-includes-title", label: "Title", checked: photoIncludesTitle },
+    { segment: "footer" as const, id: "cel-photo-includes-footer", label: "Footer contacts", checked: photoIncludesFooter },
+  ];
 
   const handleOpenExternalTool = async (tool: { id: string; name: string }) => {
     setExternalToolId(tool.id);
@@ -460,13 +469,18 @@ const PosterArtworkPanel = ({
         />
       </div>
 
-      {artworkMode === "upload" && onPhotoAlreadyBrandedChange && (
-        <div className="space-y-1">
-          <Label htmlFor="cel-photo-already-branded" className="studio-branded-chip" data-checked={photoAlreadyBranded || undefined}>
-            <Checkbox id="cel-photo-already-branded" className="studio-branded-check" checked={photoAlreadyBranded} onCheckedChange={(value) => onPhotoAlreadyBrandedChange(value === true)} />
-            Photo already includes the school logo, title &amp; footer contacts
-          </Label>
-          <p className="text-[11px] text-muted-foreground leading-snug">Hides the added logo, school name, occasion title and contact strip on uploaded photos, including downloads and published posters. Uncheck to restore them. The date badge stays independent.</p>
+      {artworkMode === "upload" && onPhotoBrandingChange && (
+        <div className="space-y-1.5">
+          <span id="cel-photo-branding-label" className="text-[11px] font-medium text-foreground">Photo already includes:</span>
+          <div role="group" aria-labelledby="cel-photo-branding-label" className="studio-branded-options">
+            {photoBrandingOptions.map((option) => (
+              <Label key={option.segment} htmlFor={option.id} className="studio-branded-chip" data-checked={option.checked || undefined}>
+                <Checkbox id={option.id} className="studio-branded-check" checked={option.checked} onCheckedChange={(value) => onPhotoBrandingChange(option.segment, value === true)} />
+                {option.label}
+              </Label>
+            ))}
+          </div>
+          <p className="text-[11px] text-muted-foreground leading-snug">Tick only the details already printed on your photo. Each box hides that added detail in previews, downloads and published posters. The date badge stays separate.</p>
         </div>
       )}
 

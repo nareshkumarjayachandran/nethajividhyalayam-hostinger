@@ -115,6 +115,9 @@ export interface CelebrationDraft {
   dateBadgeDayColor?: string;
   artworkMode?: "ai" | "upload" | "graphic";
   photoAlreadyBranded?: boolean;
+  photoIncludesLogo?: boolean;
+  photoIncludesTitle?: boolean;
+  photoIncludesFooter?: boolean;
   schoolNameText?: string;
   schoolSubnameText?: string;
   footerContactText?: string;
@@ -143,10 +146,16 @@ export interface CelebrationDraft {
   decorativeLines?: BannerDecorativeLine[];
 }
 
-export function resolveBannerHiddenSegments(draft: Pick<CelebrationDraft, "hiddenSegments" | "photoAlreadyBranded" | "artworkMode" | "backgroundImageUrl">): HiddenBannerSegments {
+export function resolveBannerHiddenSegments(draft: Pick<CelebrationDraft, "hiddenSegments" | "photoAlreadyBranded" | "photoIncludesLogo" | "photoIncludesTitle" | "photoIncludesFooter" | "artworkMode" | "backgroundImageUrl">): HiddenBannerSegments {
   const hidden = draft.hiddenSegments ?? {};
-  if (!draft.photoAlreadyBranded || draft.artworkMode !== "upload" || !draft.backgroundImageUrl?.trim()) return hidden;
-  return { ...hidden, logo: true, schoolName: true, title: true, titleOccasion: true, footer: true };
+  if (draft.artworkMode !== "upload" || !draft.backgroundImageUrl?.trim()) return hidden;
+  const legacyBranding = draft.photoAlreadyBranded ?? false;
+  return {
+    ...hidden,
+    ...((draft.photoIncludesLogo ?? legacyBranding) ? { logo: true, schoolName: true } : {}),
+    ...((draft.photoIncludesTitle ?? legacyBranding) ? { title: true, titleOccasion: true } : {}),
+    ...((draft.photoIncludesFooter ?? legacyBranding) ? { footer: true } : {}),
+  };
 }
 
 export const BANNER_COLOR_SWATCHES = [

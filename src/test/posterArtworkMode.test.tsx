@@ -109,22 +109,31 @@ describe('Artwork mode choices', () => {
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Prompt copied'));
   });
   beforeEach(() => invoke.mockReset().mockResolvedValue({data:{imageDataUrl:'data:image/png;base64,test'},error:null}));
-  it('toggles already-branded photos without uploading or generating artwork', () => {
+  it('toggles logo, title and footer branding independently without uploading or generating artwork', () => {
     const onChange = vi.fn();
-    const props = { title: 'School Day', aiPrompt: '', formatId: 'square' as const, artworkMode: 'upload' as const, onArtworkModeChange: vi.fn(), onPromptChange: vi.fn(), onImageChange: vi.fn(), onPhotoAlreadyBrandedChange: onChange };
+    const props = { title: 'School Day', aiPrompt: '', formatId: 'square' as const, artworkMode: 'upload' as const, onArtworkModeChange: vi.fn(), onPromptChange: vi.fn(), onImageChange: vi.fn(), onPhotoBrandingChange: onChange };
     const { rerender } = render(<PosterArtworkPanel {...props} />);
-    const checkbox = screen.getByRole('checkbox', { name: 'Photo already includes the school logo, title & footer contacts' });
-    expect(checkbox).not.toBeChecked();
-    fireEvent.click(checkbox);
-    expect(onChange).toHaveBeenLastCalledWith(true);
-    rerender(<PosterArtworkPanel {...props} photoAlreadyBranded />);
-    expect(checkbox).toBeChecked();
-    fireEvent.click(checkbox);
-    expect(onChange).toHaveBeenLastCalledWith(false);
+    const logo = screen.getByRole('checkbox', { name: 'School logo' });
+    const title = screen.getByRole('checkbox', { name: 'Title' });
+    const footer = screen.getByRole('checkbox', { name: 'Footer contacts' });
+    for (const checkbox of [logo, title, footer]) expect(checkbox).not.toBeChecked();
+    fireEvent.click(logo);
+    expect(onChange).toHaveBeenLastCalledWith('logo', true);
+    fireEvent.click(title);
+    expect(onChange).toHaveBeenLastCalledWith('title', true);
+    fireEvent.click(footer);
+    expect(onChange).toHaveBeenLastCalledWith('footer', true);
+    rerender(<PosterArtworkPanel {...props} photoIncludesLogo photoIncludesTitle photoIncludesFooter />);
+    for (const checkbox of [logo, title, footer]) expect(checkbox).toBeChecked();
+    fireEvent.click(logo);
+    expect(onChange).toHaveBeenLastCalledWith('logo', false);
+    expect(onChange).toHaveBeenCalledTimes(4);
     expect(invoke).not.toHaveBeenCalled();
     expect(props.onImageChange).not.toHaveBeenCalled();
-    rerender(<PosterArtworkPanel {...props} artworkMode="graphic" photoAlreadyBranded />);
-    expect(screen.queryByRole('checkbox', { name: 'Photo already includes the school logo, title & footer contacts' })).not.toBeInTheDocument();
+    rerender(<PosterArtworkPanel {...props} artworkMode="graphic" photoIncludesLogo photoIncludesTitle photoIncludesFooter />);
+    expect(screen.queryByRole('checkbox', { name: 'School logo' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('checkbox', { name: 'Title' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('checkbox', { name: 'Footer contacts' })).not.toBeInTheDocument();
   });
   it('defaults to Classic Graphic Banner without an Auto switch inside Generate AI Photo', () => {
     const onMode=vi.fn();

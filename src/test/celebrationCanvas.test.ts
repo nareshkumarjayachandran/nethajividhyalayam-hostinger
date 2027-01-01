@@ -17,11 +17,32 @@ import {
 import { BANNER_FONTS, DEFAULT_DIVIDER_LINE, resolveCelebrationTheme, resolveBannerHiddenSegments } from "@/lib/celebrationPresets";
 
 describe("Celebration banner framing & text scaling", () => {
-  it("hides duplicate logo, school name, title and contact strip for already-branded uploaded photos", () => {
+  it("keeps the former all-in-one branded-photo setting compatible", () => {
     const draft = { artworkMode: "upload" as const, backgroundImageUrl: "blob:poster", photoAlreadyBranded: true, hiddenSegments: { greeting: true, footer: false, dateBadge: false } };
     expect(resolveBannerHiddenSegments(draft)).toEqual({ greeting: true, footer: true, dateBadge: false, logo: true, schoolName: true, title: true, titleOccasion: true });
     expect(draft.hiddenSegments).toEqual({ greeting: true, footer: false, dateBadge: false });
     expect(resolveBannerHiddenSegments({ ...draft, photoAlreadyBranded: false })).toEqual(draft.hiddenSegments);
+  });
+
+  it.each([
+    ["logo", { photoIncludesLogo: true }, { logo: true, schoolName: true }],
+    ["title", { photoIncludesTitle: true }, { title: true, titleOccasion: true }],
+    ["footer", { photoIncludesFooter: true }, { footer: true }],
+  ])("hides only the selected uploaded-photo %s branding", (_segment, selection, expected) => {
+    const hiddenSegments = { greeting: true, footer: false, dateBadge: false };
+    expect(resolveBannerHiddenSegments({ artworkMode: "upload", backgroundImageUrl: "blob:poster", hiddenSegments, ...selection })).toEqual({ ...hiddenSegments, ...expected });
+    expect(hiddenSegments).toEqual({ greeting: true, footer: false, dateBadge: false });
+  });
+
+  it("lets each new choice override the former combined setting", () => {
+    expect(resolveBannerHiddenSegments({
+      artworkMode: "upload",
+      backgroundImageUrl: "blob:poster",
+      photoAlreadyBranded: true,
+      photoIncludesLogo: false,
+      photoIncludesTitle: true,
+      photoIncludesFooter: false,
+    })).toEqual({ title: true, titleOccasion: true });
   });
 
   it("keeps normal branding for AI, graphic and missing-photo drafts", () => {
