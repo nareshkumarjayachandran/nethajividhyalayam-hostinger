@@ -460,6 +460,7 @@ export function computePhotoDrawRect(
   zoom = 1,
   offsetX = 0,
   offsetY = 0,
+  fit: "cover" | "contain" = "cover",
 ) {
   const safeW = Math.max(1, naturalWidth);
   const safeH = Math.max(1, naturalHeight);
@@ -467,8 +468,10 @@ export function computePhotoDrawRect(
   const clampedX = Math.min(100, Math.max(-100, Number.isFinite(offsetX) ? offsetX : 0));
   const clampedY = Math.min(100, Math.max(-100, Number.isFinite(offsetY) ? offsetY : 0));
 
-  const coverScale = Math.max(boxW / safeW, boxH / safeH);
-  const scale = coverScale * safeZoom;
+  const fitScale = fit === "contain"
+    ? Math.min(boxW / safeW, boxH / safeH)
+    : Math.max(boxW / safeW, boxH / safeH);
+  const scale = fitScale * safeZoom;
   const dw = safeW * scale;
   const dh = safeH * scale;
 
@@ -566,10 +569,11 @@ export async function renderCelebrationBanner(
 
   // Fully pre-designed uploads bypass every template path, preserving the whole photo.
   if (bgPhoto && usesPlainUploadedPhoto(draft)) {
-    const scale = Math.min(width / bgPhoto.width, height / bgPhoto.height);
-    const photoWidth = bgPhoto.width * scale;
-    const photoHeight = bgPhoto.height * scale;
-    ctx.drawImage(bgPhoto, (width - photoWidth) / 2, (height - photoHeight) / 2, photoWidth, photoHeight);
+    const { dx, dy, dw, dh } = computePhotoDrawRect(
+      bgPhoto.naturalWidth, bgPhoto.naturalHeight, 0, 0, width, height,
+      draft.photoZoom ?? 1, draft.photoOffsetX ?? 0, draft.photoOffsetY ?? 0, "contain",
+    );
+    ctx.drawImage(bgPhoto, dx, dy, dw, dh);
     drawDateBadge(ctx, draft, width, height, boxes);
     return boxes;
   }

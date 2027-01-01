@@ -153,6 +153,23 @@ describe("Celebration banner framing & text scaling", () => {
     expect(clampedLow.dw).toBeCloseTo(base.dw * 0.5, 1);
   });
 
+  it("fits the entire plain photo at reset without cropping", () => {
+    expect(computePhotoDrawRect(1600, 900, 0, 0, 1080, 1080, 1, 0, 0, "contain"))
+      .toEqual({ dx: 0, dy: 236.25, dw: 1080, dh: 607.5 });
+  });
+
+  it("zooms plain photos in and out around their center", () => {
+    expect(computePhotoDrawRect(1600, 900, 0, 0, 1080, 1080, 2, 0, 0, "contain"))
+      .toEqual({ dx: -540, dy: -67.5, dw: 2160, dh: 1215 });
+    expect(computePhotoDrawRect(1600, 900, 0, 0, 1080, 1080, 0.5, 0, 0, "contain"))
+      .toEqual({ dx: 270, dy: 388.125, dw: 540, dh: 303.75 });
+  });
+
+  it("moves plain photos independently along both axes", () => {
+    expect(computePhotoDrawRect(1600, 900, 0, 0, 1080, 1080, 1, 100, -100, "contain"))
+      .toEqual({ dx: 270, dy: -33.75, dw: 1080, dh: 607.5 });
+  });
+
   it("clamps text size scales between 60% and 160%", () => {
     expect(clampTextScale(undefined)).toBe(1);
     expect(clampTextScale(NaN)).toBe(1);
