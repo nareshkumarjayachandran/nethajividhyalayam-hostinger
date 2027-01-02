@@ -5,6 +5,23 @@
 @tailwind utilities;
 
 @layer components {
+  .translate-earth {
+    width: 32px;
+    height: 32px;
+    overflow: visible;
+    filter: drop-shadow(0 0 3px #3bdcff80) drop-shadow(0 2px 2px #00172b80);
+  }
+  .translate-earth-longitudes { animation: translate-earth-orbit 18s linear infinite; }
+  @keyframes translate-earth-orbit {
+    from { transform: translateX(0); }
+    to { transform: translateX(-100px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .translate-earth-longitudes { animation: none; }
+  }
+}
+
+@layer components {
   .celebration-workspace {
     --studio-photo: 292 70% 40%;
     --studio-video: 222 82% 46%;

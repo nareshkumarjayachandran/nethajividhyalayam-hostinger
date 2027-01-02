@@ -137,7 +137,7 @@ const Header = ({ hideNav = false }: { hideNav?: boolean }) => {
 
           {/* CTA Button & Mobile Menu Toggle */}
           <div className="flex items-center gap-3">
-            <GoogleSiteTranslator iconOnly iconTone="white" />
+            <GoogleSiteTranslator iconOnly iconTone="white" animatedGlobe />
             {/* Phone icon only on mobile/tablet */}
             <a
               href="tel:+919841594945"
