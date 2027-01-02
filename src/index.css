@@ -6,10 +6,10 @@
 
 @layer components {
   .translate-earth {
-    width: 32px;
-    height: 32px;
+    width: 38px;
+    height: 38px;
     overflow: visible;
-    filter: drop-shadow(0 0 3px #3bdcff80) drop-shadow(0 2px 2px #00172b80);
+    filter: drop-shadow(0 0 1px #6beaff80);
   }
   .translate-earth-longitudes { animation: translate-earth-orbit 18s linear infinite; }
   @keyframes translate-earth-orbit {
